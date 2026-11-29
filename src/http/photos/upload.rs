@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use crate::db::resource::photo::photo::Photos;
 use crate::db::resource::photo::photo_def::{Photo, PhotoFilledOut, PhotoType};
 use crate::extractors::authenticator::AuthUser;
@@ -11,7 +12,7 @@ use axum::response::{IntoResponse, Response};
 use axum::{Json, extract::Multipart};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{RateLimit, UpdateRatelimit, UploadRatelimit};
+use crate::extractors::ratelimit::{RateLimit, SearchRatelimit, UpdateRatelimit, UploadRatelimit};
 use crate::util::exif::extract_exif;
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
@@ -127,4 +128,57 @@ pub async fn upload_image(
         .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
 
     Ok((StatusCode::OK, Json(filled_out)).into_response())
+}
+
+
+#[utoipa::path(
+    post,
+    tag = "Photos",
+    path = "/photos/check-filenames",
+    request_body(
+        content = Vec<String>,
+        content_type = "application/json",
+        description = "List of file names to check for existing files."
+    ),
+    summary = "Check if photo file names already exist",
+    responses(
+        (
+            status = 200,
+            description = "File name existence results",
+            body = Object
+        ),
+        (
+            status = 400,
+            description = "Invalid request"
+        ),
+        (
+            status = 500,
+            description = "Internal server error"
+        )
+    ),
+    security(
+        ("bearer_auth" = [])
+    )
+)]
+pub async fn check_filenames(
+    State(state): State<HttpState>,
+    AuthUser { user_id }: AuthUser,
+    _ratelimit: RateLimit<SearchRatelimit>,
+    Json(filenames): Json<Vec<String>>,
+) -> Result<Response, ApiError> {
+    let mut matching = HashMap::new();
+
+    for file_name in filenames {
+        let photo = state
+            .db
+            .photos
+            .get_by_filename(file_name.clone(), user_id)
+            .await?;
+
+        if let Some(_) = photo {
+            matching.insert(file_name, photo);
+        }
+    }
+
+    Ok((StatusCode::OK, Json(matching)).into_response())
 }

@@ -3,6 +3,14 @@ use sqlx::{
     Encode, Postgres, QueryBuilder, Type,
 };
 
+#[derive(Debug, Copy, Clone)]
+pub enum PgQueryType {
+    Plain,
+    WebSearch,
+    Phrase,
+    Raw,
+}
+
 type EqBinder = Box<
     dyn for<'q> Fn(&mut QueryBuilder<Postgres>) + Send + Sync
 >;
@@ -32,6 +40,7 @@ pub struct SearchQuery<'a> {
 
     pub search: Option<&'a str>,
     pub search_columns: Vec<&'a str>,
+    pub vector_search: Option<(&'a str, PgQueryType, &'a str, EqBinder)>,
 
     pub normalized_search: Option<&'a str>,
     pub normalized_columns: Vec<&'a str>,
@@ -69,6 +78,7 @@ impl<'a> SearchQuery<'a> {
             where_true: false,
             search: None,
             search_columns: Vec::new(),
+            vector_search: None,
             normalized_search: None,
             normalized_columns: Vec::new(),
             normalized_exists: Vec::new(),
@@ -99,6 +109,25 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    pub fn vector_search<T>(mut self, column: &'a str, t: PgQueryType, mode: &'a str, value: Option<T>) -> Self
+    where
+        T: for<'q> Encode<'q, Postgres>
+        + Type<Postgres>
+        + Clone
+        + Send
+        + Sync
+        + 'static {
+        if let Some(value) = value {
+            self.vector_search = Some(
+                (column, t, mode, Box::new(move |builder| {
+                    builder.push_bind(value.clone());
+                }))
+            )
+        }
+
+        self
+    }
+
     pub fn ilike_or(
         mut self,
         value: Option<&'a str>,
@@ -114,9 +143,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
-    /// Adds a typed equality filter.
-    ///
-    /// Accepts any owned SQLx-compatible PostgreSQL value.
+    // Values need to be cloned to be accepted
     pub fn eq<T>(
         mut self,
         column: &'a str,
@@ -351,6 +378,29 @@ pub fn search_query(
                 .push(" ILIKE ")
                 .push_bind(format!("%{value}%"));
         }
+
+        builder.push(")");
+    }
+
+    // VECTOR SEARCH filter.
+    if let Some((col, t, mode, binder)) = &query.vector_search {
+        let function = match t {
+            PgQueryType::Plain => "plainto_tsquery",
+            PgQueryType::WebSearch => "websearch_to_tsquery",
+            PgQueryType::Phrase => "phraseto_tsquery",
+            PgQueryType::Raw => "to_tsquery",
+        };
+
+        builder
+            .push(" AND ")
+            .push(*col)
+            .push(" @@ ")
+            .push(function)
+            .push("(")
+            .push_bind(*mode)
+            .push("::regconfig, ");
+
+        binder(builder);
 
         builder.push(")");
     }

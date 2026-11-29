@@ -5,6 +5,7 @@ use crate::http::HttpState;
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use crate::db::resource::transxchange::operator_def::TxOperator;
+use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 
 #[utoipa::path(
@@ -29,7 +30,7 @@ pub async fn search_lines(
     State(state): State<HttpState>,
     Query(query): Query<TxLineQuery>,
     _ratelimit: RateLimit<SearchRatelimit>,
-) -> Result<Json<Vec<TxLine>>, String> {
+) -> Result<Json<PaginatedResponse<TxLine>>, String> {
     let listings = state
         .db
         .tx_lines
@@ -39,8 +40,6 @@ pub async fn search_lines(
 
     Ok(Json(listings))
 }
-
-
 
 #[utoipa::path(
     get,

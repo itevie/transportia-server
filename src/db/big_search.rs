@@ -72,7 +72,7 @@ pub async fn big_search(db: Arc<Database>, query: String) -> Result<BigSearchRes
     Ok(BigSearchResult {
         users,
         operators,
-        routes,
+        routes: routes.items,
         vehicle_types,
         liveries,
     })

@@ -1,7 +1,9 @@
-use crate::db::resource::transxchange::line_def::TxLine;
+use crate::db::resource::transxchange::line_def::{TxLine, TxLineSearchResult};
 use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
+use crate::db::util::pagination::PaginatedResponse;
+use crate::db::util::search_pro_max::{search_query, PgQueryType, SearchQuery};
 
 pub static SQL_TX_LINE: &str = r#"
 CREATE TABLE IF NOT EXISTS tx_lines (
@@ -12,8 +14,27 @@ CREATE TABLE IF NOT EXISTS tx_lines (
     line_id TEXT NOT NULL,
     service_code TEXT NOT NULL,
     outbound_description TEXT,
-    inbound_description TEXT
-)
+    inbound_description TEXT,
+
+    search_vector TSVECTOR GENERATED ALWAYS AS (
+        setweight(
+            to_tsvector('simple', coalesce(name, '')),
+            'A'
+        ) ||
+        setweight(
+            to_tsvector('simple', coalesce(line_id, '')),
+            'A'
+        ) ||
+        setweight(
+            to_tsvector('english', coalesce(outbound_description, '')),
+            'B'
+        ) ||
+        setweight(
+            to_tsvector('english', coalesce(inbound_description, '')),
+            'B'
+        )
+    ) STORED
+);
 "#;
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
@@ -67,118 +88,166 @@ impl TxLines {
         .await
     }
 
-    pub async fn search(&self, query: &TxLineQuery) -> sqlx::Result<Vec<TxLine>> {
-        let mut builder = QueryBuilder::<Postgres>::new(
-            r#"
-            SELECT
-                tx_id,
-                name,
-                operator_code,
-                operator_national_code,
-                line_id,
-                service_code,
-                outbound_description,
-                inbound_description
-            FROM tx_lines
-            WHERE TRUE
-            "#,
+    pub async fn search(&self, query: &TxLineQuery) -> sqlx::Result<PaginatedResponse<TxLine>> {
+        let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
+
+        let mut search = SearchQuery::new(
+            "l.*, COUNT(*) OVER() AS total_count",
+                  r#"
+                    FROM tx_lines l
+                        WHERE TRUE
+            "#
         );
 
-        if let Some(value) = &query.tx_id {
-            builder
-                .push(" AND tx_id ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
+        let search = search
+            .ilike("l.tx_id", query.tx_id.as_deref())
+            .ilike("l.name", query.name.as_deref())
+            .ilike("l.line_id", query.line_id.as_deref())
+            .ilike("l.service_code", query.service_code.as_deref())
+            .ilike("l.outbound_description", query.outbound_description.as_deref())
+            .ilike("l.inbound_description", query.inbound_description.as_deref())
+            .eq("l.operator_code", query.operator_code.clone())
+            .eq("l.operator_national_code", query.operator_national_code.clone())
+            .vector_search("search_vector", PgQueryType::WebSearch, "english", query.search.clone())
+            .limit(page_length)
+            .offset(query.offset);
 
-        if let Some(value) = &query.name {
-            builder
-                .push(" AND name ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
+        let mut builder = QueryBuilder::<Postgres>::new("");
 
-        if let Some(value) = &query.operator_code {
-            builder.push(" AND operator_code = ").push_bind(value);
-        }
+        search_query(&mut builder, &search)?;
 
-        if let Some(value) = &query.operator_national_code {
-            builder
-                .push(" AND operator_national_code = ")
-                .push_bind(value);
-        }
+        println!("{:?}", builder.sql());
 
-        if let Some(value) = &query.line_id {
-            builder
-                .push(" AND line_id ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
-
-        if let Some(value) = &query.service_code {
-            builder
-                .push(" AND service_code ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
-
-        if let Some(value) = &query.outbound_description {
-            builder
-                .push(" AND outbound_description ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
-
-        if let Some(value) = &query.inbound_description {
-            builder
-                .push(" AND inbound_description ILIKE ")
-                .push_bind(format!("%{}%", value));
-        }
-
-        if let Some(value) = &query.search {
-            for word in value.split_whitespace() {
-                let pattern = format!("%{}%", word);
-
-                builder.push(
-                    r#"
-                    AND (
-                        tx_id ILIKE "#,
-                );
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR name ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR operator_code ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR operator_national_code ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR line_id ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR service_code ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR outbound_description ILIKE ");
-                builder.push_bind(pattern.clone());
-
-                builder.push(" OR inbound_description ILIKE ");
-                builder.push_bind(pattern);
-
-                builder.push(")");
-            }
-        }
-
-        let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
-        let offset = query.offset.unwrap_or(0).max(0);
-
-        builder
-            .push(" ORDER BY name LIMIT ")
-            .push_bind(page_length)
-            .push(" OFFSET ")
-            .push_bind(offset);
-
-        builder
-            .build_query_as::<TxLine>()
+        let results = builder
+            .build_query_as::<TxLineSearchResult>()
             .fetch_all(&self.pool)
-            .await
+            .await?;
+
+        let total_count = results
+            .first()
+            .map(|result| result.total_count)
+            .unwrap_or(0);
+
+        Ok(PaginatedResponse {
+            current_page: query.offset.unwrap_or(0) / page_length + 1,
+            total_count,
+            items: results
+                .into_iter()
+                .map(|result| result.lines)
+                .collect(),
+        })
+
+        // let mut builder = QueryBuilder::<Postgres>::new(
+        //     r#"
+        //     SELECT
+        //         tx_id,
+        //         name,
+        //         operator_code,
+        //         operator_national_code,
+        //         line_id,
+        //         service_code,
+        //         outbound_description,
+        //         inbound_description
+        //     FROM tx_lines
+        //     WHERE TRUE
+        //     "#,
+        // );
+        //
+        // if let Some(value) = &query.tx_id {
+        //     builder
+        //         .push(" AND tx_id ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.name {
+        //     builder
+        //         .push(" AND name ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.operator_code {
+        //     builder.push(" AND operator_code = ").push_bind(value);
+        // }
+        //
+        // if let Some(value) = &query.operator_national_code {
+        //     builder
+        //         .push(" AND operator_national_code = ")
+        //         .push_bind(value);
+        // }
+        //
+        // if let Some(value) = &query.line_id {
+        //     builder
+        //         .push(" AND line_id ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.service_code {
+        //     builder
+        //         .push(" AND service_code ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.outbound_description {
+        //     builder
+        //         .push(" AND outbound_description ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.inbound_description {
+        //     builder
+        //         .push(" AND inbound_description ILIKE ")
+        //         .push_bind(format!("%{}%", value));
+        // }
+        //
+        // if let Some(value) = &query.search {
+        //     for word in value.split_whitespace() {
+        //         let pattern = format!("%{}%", word);
+        //
+        //         builder.push(
+        //             r#"
+        //             AND (
+        //                 tx_id ILIKE "#,
+        //         );
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR name ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR operator_code ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR operator_national_code ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR line_id ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR service_code ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR outbound_description ILIKE ");
+        //         builder.push_bind(pattern.clone());
+        //
+        //         builder.push(" OR inbound_description ILIKE ");
+        //         builder.push_bind(pattern);
+        //
+        //         builder.push(")");
+        //     }
+        // }
+        //
+        // let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
+        // let offset = query.offset.unwrap_or(0).max(0);
+        //
+        // builder
+        //     .push(" ORDER BY name LIMIT ")
+        //     .push_bind(page_length)
+        //     .push(" OFFSET ")
+        //     .push_bind(offset);
+        //
+        // builder
+        //     .build_query_as::<TxLine>()
+        //     .fetch_all(&self.pool)
+        //     .await
     }
 
     pub async fn get_by_line_id(&self, line_id: &str) -> sqlx::Result<Option<TxLine>> {

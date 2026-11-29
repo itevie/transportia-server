@@ -1,6 +1,6 @@
 use crate::db;
 use crate::db::resource::user::UserQuery;
-use crate::db::resource::user::def::User;
+use crate::db::resource::user::def::{User, UserStats};
 use crate::extractors::authenticator::AuthUser;
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
@@ -97,4 +97,33 @@ pub async fn search_users(
         .map_err(|err| err.to_string())?;
 
     Ok(Json(listings))
+}
+
+#[utoipa::path(
+    get,
+    path = "/users/{user_id}/stats",
+    tag = "Users",
+    summary = "Get user statistics",
+    params(
+        ("user_id" = i64, Path, description = "User ID")
+    ),
+    responses(
+        (status = 200, description = "User statistics", body = UserStats),
+        (status = 404, description = "User not found"),
+        (status = 500, description = "Internal server error")
+    )
+)]
+pub async fn user_stats(
+    State(state): State<HttpState>,
+    Path(user_id): Path<i64>,
+    _ratelimit: RateLimit<SearchRatelimit>,
+) -> Result<Json<UserStats>, String> {
+    let stats = state
+        .db
+        .users
+        .stats(user_id)
+        .await
+        .map_err(|err| err.to_string())?;
+
+    Ok(Json(stats))
 }

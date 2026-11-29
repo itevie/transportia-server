@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
+use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, Default, FromRow)]
 pub struct TxLine {
@@ -12,4 +13,11 @@ pub struct TxLine {
     pub service_code: String,
     pub outbound_description: Option<String>,
     pub inbound_description: Option<String>,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct TxLineSearchResult {
+    #[sqlx(flatten)]
+    pub(crate) lines: TxLine,
+    pub(crate) total_count: i64,
 }

@@ -17,6 +17,7 @@ pub fn routes() -> Router<HttpState> {
             axum::routing::post(upload::upload_image)
                 .layer(DefaultBodyLimit::max(25 * 1024 * 1024)),
         )
+        .route("/photos/check-filenames", axum::routing::post(upload::check_filenames))
         .route("/photos/{id}", axum::routing::patch(manage::update_photo))
         .route("/photos/{id}", axum::routing::delete(manage::delete_photo))
         .route("/photos/{id}", axum::routing::get(query::get_photo))

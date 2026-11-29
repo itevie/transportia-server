@@ -1,6 +1,6 @@
 pub mod def;
 
-use crate::db::resource::user::def::User;
+use crate::db::resource::user::def::{User, UserStats};
 use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
@@ -155,6 +155,31 @@ impl Users {
         builder.build_query_as::<User>().fetch_all(&self.pool).await
     }
 
+    pub async fn stats(&self, user_id: i64) -> sqlx::Result<UserStats> {
+        sqlx::query_as::<_, UserStats>(
+            r#"
+                SELECT
+                    COUNT(*) AS photo_count,
+                    COUNT(*) FILTER (WHERE photo_type = 0) AS bus_photo_count,
+                    COUNT(*) FILTER (WHERE photo_type = 2) AS tram_photo_count,
+                    COUNT(*) FILTER (WHERE photo_type = 1) AS model_bus_photo_count,
+
+                    (SELECT COUNT(*)
+                     FROM model_bus_ownerships
+                     WHERE user_id = $1) AS model_bus_ownership_count,
+
+                    (SELECT COUNT(*)
+                     FROM favourites
+                     WHERE user_id = $1) AS favourite_count
+
+                FROM photos
+                WHERE author_id = $1
+                "#
+            )
+            .bind(user_id)
+            .fetch_one(&self.pool)
+            .await
+    }
     pub async fn create(&self, email: &str, username: &str, password: &str) -> sqlx::Result<i64> {
         let password_hash = bcrypt::hash(password, bcrypt::DEFAULT_COST)
             .map_err(|err| sqlx::Error::Protocol(err.to_string()))?;

@@ -38,6 +38,16 @@ pub struct User {
     pub admin: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
+pub struct UserStats {
+    pub photo_count: i64,
+    pub bus_photo_count: i64,
+    pub tram_photo_count: i64,
+    pub model_bus_photo_count: i64,
+    pub model_bus_ownership_count: i64,
+    pub favourite_count: i64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct UserUpdate {
     pub username: Option<String>,

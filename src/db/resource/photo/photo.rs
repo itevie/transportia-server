@@ -146,18 +146,7 @@ impl Photos {
     pub async fn get(&self, id: i64) -> sqlx::Result<Option<Photo>> {
         let row = sqlx::query_as::<_, PhotoRow>(
             r#"
-            SELECT
-                id,
-                author_id,
-                photo_type,
-                obj_details_id,
-                comment_thread,
-                file_name,
-                uploaded_id,
-                title,
-                description,
-                exif,
-                created_at
+            SELECT *
             FROM photos
             WHERE id = $1
             "#,
@@ -165,6 +154,23 @@ impl Photos {
         .bind(id)
         .fetch_optional(&self.pool)
         .await?;
+
+        row.map(Photo::try_from).transpose()
+    }
+
+    pub async fn get_by_filename(&self, file_name: String, author_id: i64) -> sqlx::Result<Option<Photo>> {
+        let row = sqlx::query_as::<_, PhotoRow>(
+            r#"
+            SELECT *
+            FROM photos
+            WHERE file_name = $1
+            AND author_id = $2
+            "#,
+        )
+            .bind(&file_name)
+            .bind(author_id)
+            .fetch_optional(&self.pool)
+            .await?;
 
         row.map(Photo::try_from).transpose()
     }

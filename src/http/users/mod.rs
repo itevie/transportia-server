@@ -15,4 +15,5 @@ pub fn routes() -> Router<HttpState> {
         .route("/me", axum::routing::get(query::me))
         .route("/users", axum::routing::get(query::search_users))
         .route("/users/{id}", axum::routing::patch(manage::update_user))
+        .route("/users/{id}/stats", axum::routing::get(query::user_stats))
 }

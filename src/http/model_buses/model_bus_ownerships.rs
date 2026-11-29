@@ -180,8 +180,6 @@ pub async fn create_model_bus_ownership(
     _ratelimit: RateLimit<CreateRatelimit>,
     Json(body): Json<ModelBusOwnershipCreateRequest>,
 ) -> Result<Response, ApiError> {
-    is_trusted_user(state.db.clone(), user_id).await?;
-
     let ownership = ModelBusOwnership {
         id: 0,
         user_id,
@@ -247,8 +245,6 @@ pub async fn update_model_bus_ownership(
     AuthUser { user_id }: AuthUser,
     Json(body): Json<ModelBusOwnershipUpdateRequest>,
 ) -> Result<Response, ApiError> {
-    is_trusted_user(state.db.clone(), user_id).await?;
-
     let mut ownership = state
         .db
         .model_bus_ownerships
@@ -257,6 +253,10 @@ pub async fn update_model_bus_ownership(
         .map_err(|err| ApiError::Database(err.to_string()))?
         .filter(|ownership| ownership.user_id == user_id)
         .ok_or_else(|| ApiError::NotFound("Model bus ownership not found".to_string()))?;
+
+    if ownership.user_id != user_id {
+        return Err(ApiError::Unauthorized("You do not own this model ownership".to_string()));
+    }
 
     if let Some(certificate_number) = body.certificate_number {
         ownership.certificate_number = Some(certificate_number);

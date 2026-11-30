@@ -108,7 +108,12 @@ impl TxLines {
             .ilike("l.inbound_description", query.inbound_description.as_deref())
             .eq("l.operator_code", query.operator_code.clone())
             .eq("l.operator_national_code", query.operator_national_code.clone())
-            .vector_search("search_vector", PgQueryType::WebSearch, "english", query.search.clone())
+            .ilike_or(query.search.as_deref(),[
+                "l.inbound_description",
+                "l.outbound_description",
+                "l.line_id",
+            ])
+            // .vector_search("search_vector", PgQueryType::WebSearch, "english", query.search.clone())
             .limit(page_length)
             .offset(query.offset);
 

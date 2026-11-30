@@ -9,6 +9,7 @@ use utoipa::ToSchema;
 pub enum ChecklistType {
     Service = 0,
     Vehicle = 1,
+    Tram = 2,
 }
 
 impl sqlx::Type<sqlx::Postgres> for ChecklistType {
@@ -37,6 +38,7 @@ impl<'r> sqlx::Decode<'r, sqlx::Postgres> for ChecklistType {
         match value {
             0 => Ok(Self::Service),
             1 => Ok(Self::Vehicle),
+            2 => Ok(Self::Tram),
             _ => Err(format!("Invalid ChecklistType value: {value}").into()),
         }
     }
@@ -49,6 +51,7 @@ impl FromStr for ChecklistType {
         match value {
             "service" => Ok(Self::Service),
             "vehicle" => Ok(Self::Vehicle),
+            "tram" => Ok(Self::Tram),
             _ => Err(format!("Invalid checklist type: {value}")),
         }
     }

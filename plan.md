@@ -223,3 +223,12 @@ CREATE TABLE IF NOT EXISTS forum_posts(
     author_id INTEGER REFERENCES users(id) NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS photo_linked_objects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    photo_id INTEGER REFERENCES photos(id) NOT NULL,
+    object_type INTEGER NOT NULL,
+    object_id INTEGER NOT NULL,
+    description TEXT,
+    created_at TEXT NOT NULL
+);

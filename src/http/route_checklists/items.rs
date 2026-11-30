@@ -144,6 +144,22 @@ pub async fn create_route_checklist_item_from_operators(
             .iter()
             .map(|x| x.id.to_string())
             .collect::<Vec<_>>(),
+        ChecklistType::Tram => state
+            .db
+            .trams
+            .get_by_operator_id(
+                operator_id.parse()
+                    .map_err(|e| ApiError::ValidationError(
+                        format!("Failed to parse {} into a int", e)
+                    ))?
+            )
+            .await
+            .map_err(|_e| {
+                ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
+            })?
+            .iter()
+            .map(|x| x.id.to_string())
+            .collect::<Vec<_>>(),
     };
 
     let added_at = chrono::Utc::now().to_rfc3339();
@@ -240,6 +256,22 @@ pub async fn create_route_checklist_items_from_operators_bulk(
                 .iter()
                 .map(|x| x.id.to_string())
                 .collect::<Vec<_>>(),
+            ChecklistType::Tram => state
+                .db
+                .trams
+                .get_by_operator_id(
+                    operator_id.parse()
+                        .map_err(|e| ApiError::ValidationError(
+                            format!("Failed to parse {} into a int", e)
+                        ))?
+                )
+                .await
+                .map_err(|_e| {
+                    ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
+                })?
+                .iter()
+                .map(|x| x.id.to_string())
+                .collect::<Vec<_>>(),
         };
 
         for id in ids {
@@ -316,6 +348,22 @@ pub async fn count_lines_from_operators_bulk(
                     ApiError::GenericServerError(
                         "Failed to fetch vehicles for operator".to_string(),
                     )
+                })?
+                .iter()
+                .map(|x| x.id.to_string())
+                .collect::<Vec<_>>(),
+            ChecklistType::Tram => state
+                .db
+                .trams
+                .get_by_operator_id(
+                    operator_id.parse()
+                        .map_err(|e| ApiError::ValidationError(
+                            format!("Failed to parse {} into a int", e)
+                        ))?
+                )
+                .await
+                .map_err(|_e| {
+                    ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
                 })?
                 .iter()
                 .map(|x| x.id.to_string())

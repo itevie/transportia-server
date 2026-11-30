@@ -56,23 +56,26 @@ impl Trams {
     pub async fn get(&self, id: i64) -> sqlx::Result<Option<Tram>> {
         sqlx::query_as::<_, Tram>(
             r#"
-            SELECT
-                id,
-                operator_id,
-                fleet,
-                livery_id,
-                tram_type_id,
-                garage,
-                withdrawn,
-                name,
-                branding
-            FROM trams
+            SELECT * FROM trams
             WHERE id = $1
             "#,
         )
         .bind(id)
         .fetch_optional(&self.pool)
         .await
+    }
+
+    pub async fn get_by_operator_id(&self, id: i64) -> sqlx::Result<Vec<Tram>> {
+        sqlx::query_as::<_, Tram>(
+            r#"
+            SELECT *
+            FROM trams
+            WHERE operator_id = $1
+            "#,
+        )
+            .bind(id)
+            .fetch_all(&self.pool)
+            .await
     }
 
     pub async fn search(&self, query: &TramQuery) -> sqlx::Result<Vec<Tram>> {

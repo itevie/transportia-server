@@ -9,6 +9,7 @@ use crate::db::resource::checklist::checklist_def::{Checklist, ChecklistType};
 use crate::db::resource::checklist::checklist_item_def::{
     ChecklistItem, ChecklistItemFilledOut, ChecklistObj,
 };
+use crate::db::resource::tram::tram::Trams;
 use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_CHECKLIST_ITEMS: &str = r#"
@@ -87,6 +88,9 @@ impl ChecklistItems {
                 LEFT JOIN bt_vehicles v
                     ON c.checklist_type = 1
                     AND v.id::TEXT = ci.obj_id
+                LEFT JOIN trams t
+                    ON c.checklist_type = 2
+                    AND t.id::TEXT = ci.obj_id
                 WHERE TRUE
             "#,
         );
@@ -100,7 +104,8 @@ impl ChecklistItems {
                     "l.inbound_description",
                     "l.outbound_description",
                     "l.name",
-                    "l.operator_code"
+                    "l.operator_code",
+                    "t.fleet"
                 ],
             )
             .eq("ci.checklist_id", Some(checklist_id))
@@ -229,6 +234,26 @@ impl ChecklistItems {
                     .get_by_line_id(&item.obj_id)
                     .await?
                     .map(|x| ChecklistObj::Service(x)),
+                ChecklistType::Tram => {
+                    match db
+                        .trams
+                        .get(
+                            item.obj_id
+                                .parse::<i64>()
+                                .map_err(|e| sqlx::Error::Decode(Box::new(e)))?,
+                        )
+                        .await?
+                    {
+                        Some(tram) => Some(ChecklistObj::Tram(
+                            Trams::fill_out(db.clone(), vec![tram], None)
+                                .await?
+                                .into_iter()
+                                .next()
+                                .unwrap(),
+                        )),
+                        None => None,
+                    }
+                }
                 ChecklistType::Vehicle => {
                     match db
                         .vehicles

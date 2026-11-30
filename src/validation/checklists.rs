@@ -21,6 +21,25 @@ pub async fn check_checklist_obj(
                 })?
                 .ok_or(ApiError::NotFound("Checklist item not found".into()))?;
         }
+        ChecklistType::Tram => {
+            let vehicle_id = obj_id.parse::<i64>().map_err(|x| {
+                ApiError::ValidationError(format!(
+                    "Given checklist item's obj does not match the checklist's type: {}",
+                    x
+                ))
+            })?;
+
+            db.trams
+                .get(vehicle_id)
+                .await
+                .map_err(|x| {
+                    ApiError::ValidationError(format!(
+                        "Given checklist item's obj does not match the checklist's type: {}",
+                        x
+                    ))
+                })?
+                .ok_or(ApiError::NotFound("Checklist item not found".into()))?;
+        }
         ChecklistType::Vehicle => {
             let vehicle_id = obj_id.parse::<i64>().map_err(|x| {
                 ApiError::ValidationError(format!(

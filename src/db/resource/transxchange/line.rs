@@ -99,7 +99,7 @@ impl TxLines {
             "#
         );
 
-        let search = search
+        let mut search = search
             .ilike("l.tx_id", query.tx_id.as_deref())
             .ilike("l.name", query.name.as_deref())
             .ilike("l.line_id", query.line_id.as_deref())
@@ -108,20 +108,22 @@ impl TxLines {
             .ilike("l.inbound_description", query.inbound_description.as_deref())
             .eq("l.operator_code", query.operator_code.clone())
             .eq("l.operator_national_code", query.operator_national_code.clone())
-            .ilike_or(query.search.as_deref(),[
-                "l.inbound_description",
-                "l.outbound_description",
-                "l.line_id",
-            ])
-            // .vector_search("search_vector", PgQueryType::WebSearch, "english", query.search.clone())
+            .ilike_or_many(
+                query.search
+                    .as_deref()
+                    .map(|x| x.split_whitespace().collect()),
+                [
+                    "l.inbound_description",
+                    "l.outbound_description",
+                    "l.name",
+                ],
+            )
             .limit(page_length)
             .offset(query.offset);
 
         let mut builder = QueryBuilder::<Postgres>::new("");
 
         search_query(&mut builder, &search)?;
-
-        println!("{:?}", builder.sql());
 
         let results = builder
             .build_query_as::<TxLineSearchResult>()

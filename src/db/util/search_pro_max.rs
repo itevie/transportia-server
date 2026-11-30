@@ -143,6 +143,27 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    pub fn ilike_or_many(
+        mut self,
+        values: Option<Vec<&'a str>>,
+        columns: impl IntoIterator<Item = &'a str>,
+    ) -> Self {
+        if let None = values {
+            return self;
+        }
+
+        let columns: Vec<&'a str> = columns.into_iter().collect();
+
+        for value in values.into_iter().flatten() {
+            self.ilike_or.push((
+                value,
+                columns.clone(),
+            ));
+        }
+
+        self
+    }
+
     // Values need to be cloned to be accepted
     pub fn eq<T>(
         mut self,

@@ -2,6 +2,7 @@ use std::backtrace::Backtrace;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 
+#[derive(Debug)]
 pub enum ApiError {
     Database(String),
     InvalidCredentials,

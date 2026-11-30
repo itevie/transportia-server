@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::time::sleep;
+use crate::fetchers::util::has_passed;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct BtVehicleResponseWithId {
@@ -154,15 +155,3 @@ where
     Ok(results)
 }
 
-pub fn has_passed(
-    timestamp: Option<String>,
-    duration: TimeDelta,
-) -> Result<bool, chrono::ParseError> {
-    let Some(timestamp) = timestamp else {
-        return Ok(true);
-    };
-
-    let timestamp = timestamp.parse::<DateTime<Utc>>()?;
-
-    Ok(Utc::now() - timestamp >= duration)
-}

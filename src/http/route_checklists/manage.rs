@@ -115,3 +115,70 @@ pub async fn delete_route_checklist(
 
     Ok(StatusCode::NO_CONTENT.into_response())
 }
+
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct RouteChecklistUpdate {
+    pub title: String,
+    pub description: Option<String>,
+}
+
+#[utoipa::path(
+    patch,
+    path = "/route-checklists/{id}",
+    tag = "Route Checklists",
+    summary = "Edit a route checklist",
+    description = "Updates an existing route checklist owned by the authenticated user.",
+    params(
+        (
+            "id" = i64,
+            Path,
+            description = "Route checklist ID"
+        )
+    ),
+    request_body = RouteChecklistUpdate,
+    responses(
+        (
+            status = 200,
+            description = "Route checklist updated successfully",
+            body = Checklist
+        ),
+        (
+            status = 401,
+            description = "User does not own the checklist"
+        ),
+        (
+            status = 404,
+            description = "Route checklist not found"
+        ),
+        (
+            status = 500,
+            description = "Internal server error"
+        )
+    ),
+    security(
+        ("BearerAuth" = [])
+    )
+)]
+pub async fn update_route_checklist(
+    State(state): State<HttpState>,
+    AuthUser { user_id }: AuthUser,
+    _ratelimit: RateLimit<ChecklistRatelimit>,
+    Path(id): Path<i64>,
+    Json(data): Json<RouteChecklistUpdate>,
+) -> Result<Response, ApiError> {
+    let mut checklist =
+        check_route_checklist(state.db.clone(), id, user_id).await?;
+
+    checklist.title = data.title;
+    checklist.description = data.description;
+
+    state
+        .db
+        .checklists
+        .update(&checklist)
+        .await
+        .map_err(|err| ApiError::Database(err.to_string()))?;
+
+    Ok(Json(checklist).into_response())
+}

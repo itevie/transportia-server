@@ -28,6 +28,7 @@ pub struct User {
 
     pub display_name: Option<String>,
     pub bio: Option<String>,
+    pub profile_picture: Option<String>,
 
     pub password_hash: String,
     

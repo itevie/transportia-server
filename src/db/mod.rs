@@ -40,7 +40,7 @@ use crate::db::resource::tram::tram_announcement_audio::{
 use crate::db::resource::tram::tram_livery::{TramLiveries, SQL_TRAM_LIVERY};
 use crate::db::resource::tram::tram_operator::{TramOperators, SQL_TRAM_OPERATOR};
 use crate::db::resource::tram::tram_route::SQL_TRAM_ROUTE;
-use crate::db::resource::tram::tram_stop::SQL_TRAM_STOP;
+use crate::db::resource::tram::tram_stop::{TramStops, SQL_TRAM_STOP};
 use crate::db::resource::tram::tram_type::{TramTypes, SQL_TRAM_TYPE};
 use crate::db::resource::transxchange::line::{TxLines, SQL_TX_LINE};
 use crate::db::resource::transxchange::operator::{TxOperators, SQL_TX_OPERATOR};
@@ -72,6 +72,7 @@ pub struct Database {
     pub tram_liveries: TramLiveries,
     pub tram_types: TramTypes,
     pub tram_operators: TramOperators,
+    pub tram_stops: TramStops,
     pub model_buses: ModelBuses,
     pub model_bus_ownerships: ModelBusOwnerships,
     pub tram_photo_details: TramPhotoDetailsManager,
@@ -160,6 +161,7 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
         tram_liveries: TramLiveries::new(pool.clone()),
         tram_types: TramTypes::new(pool.clone()),
         tram_operators: TramOperators::new(pool.clone()),
+        tram_stops: TramStops::new(pool.clone()),
         model_buses: ModelBuses::new(pool.clone()),
         model_bus_ownerships: ModelBusOwnerships::new(pool.clone()),
         tram_photo_details: TramPhotoDetailsManager::new(pool.clone()),

@@ -16,6 +16,10 @@ pub fn routes() -> Router<HttpState> {
             axum::routing::get(query::get_route_checklist),
         )
         .route(
+            "/route-checklists/{id}",
+            axum::routing::patch(manage::update_route_checklist)
+        )
+        .route(
             "/route-checklists/{id}/items",
             axum::routing::get(query::get_route_checklist_items),
         )

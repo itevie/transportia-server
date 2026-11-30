@@ -50,6 +50,7 @@ impl Users {
                 public_favourites,
                 public_models,
                 admin,
+                profile_picture,
                 ''::TEXT AS password_hash
             FROM users
             WHERE id = $1
@@ -74,6 +75,7 @@ impl Users {
                 public_favourites,
                 public_models,
                 admin,
+                profile_picture,
                 ''::TEXT AS password_hash
             FROM users
             WHERE username = $1
@@ -101,6 +103,7 @@ impl Users {
                 public_favourites,
                 public_models,
                 admin,
+                profile_picture,
                 CASE WHEN $2 THEN password_hash ELSE ''::TEXT END AS password_hash
             FROM users
             WHERE email = $1
@@ -127,6 +130,7 @@ impl Users {
                 public_favourites,
                 public_models,
                 admin,
+                profile_picture,
                 ''::TEXT AS password_hash
             FROM users
             WHERE TRUE
@@ -212,8 +216,9 @@ impl Users {
                     trusted_user = $4,
                     admin = $5,
                     public_favourites = $6,
-                    public_models = $7
-                WHERE id = $8
+                    public_models = $7,
+                    profile_picture = $8
+                WHERE id = $9
                 "#,
             )
             .bind(&user.username)
@@ -223,6 +228,7 @@ impl Users {
             .bind(user.admin)
             .bind(user.public_favourites)
             .bind(user.public_models)
+            .bind(&user.profile_picture)
             .bind(user.id)
             .execute(&self.pool)
             .await?;

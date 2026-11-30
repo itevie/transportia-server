@@ -7,6 +7,7 @@ pub mod tram_liveries;
 pub mod tram_operators;
 pub mod tram_types;
 pub mod vehicle;
+mod tram_stops;
 
 pub fn routes() -> Router<HttpState> {
     Router::new()
@@ -33,6 +34,21 @@ pub fn routes() -> Router<HttpState> {
                 .patch(tram_types::update_tram_type)
                 .delete(tram_types::delete_tram_type),
         )
+        .route(
+            "/tram-stops",
+            get(tram_stops::search_tram_stops)
+                .post(tram_stops::create_tram_stop),
+        )
+        .route(
+            "/tram-stops/{id}",
+            get(tram_stops::get_tram_stop)
+                .patch(tram_stops::update_tram_stop)
+                .delete(tram_stops::delete_tram_stop),
+        )
+        // .route(
+        //     "/tram-stops/bulk",
+        //     post(tram_stops::tram_stop_bulk_upload),
+        // )
         .route(
             "/tram-operators",
             get(tram_operators::search_tram_operators).post(tram_operators::create_tram_operator),

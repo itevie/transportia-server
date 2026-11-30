@@ -63,7 +63,7 @@ pub async fn me(
     let user = state
         .db
         .users
-        .get(user_id, true)
+        .get(user_id, false)
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?
         .ok_or(ApiError::UserNotFound)?;

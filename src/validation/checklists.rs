@@ -29,7 +29,7 @@ pub async fn check_checklist_obj(
                 ))
             })?;
 
-            db.trams
+            db.trains
                 .get(vehicle_id)
                 .await
                 .map_err(|x| {

@@ -9,7 +9,7 @@ mod validation;
 
 use crate::bods::datafeed::BodsSiriVmClient;
 use crate::db::create_missing_comment_threads;
-use crate::db::resource::tram::tram_announcement_audio::TramAnnouncementAudios;
+use crate::db::resource::train::tram_announcement_audio::TramAnnouncementAudios;
 use crate::http::{ApiDoc, HttpState};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{header, Method};
@@ -41,8 +41,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let db_arc = Arc::new(db);
 
     match TramAnnouncementAudios::scan_tram_audios(db_arc.clone(), "./data/tram_audios").await {
-        Ok(_) => println!("Scanned tram announcements!"),
-        Err(e) => eprintln!("Failed to scan tram announcements: {}", e.to_string()),
+        Ok(_) => println!("Scanned train announcements!"),
+        Err(e) => eprintln!("Failed to scan train announcements: {}", e.to_string()),
     };
 
     println!("Creating comment threads");

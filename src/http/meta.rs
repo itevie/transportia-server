@@ -32,7 +32,7 @@ pub struct Presets {
 )]
 pub async fn meta() -> Response {
     Json(MetaResponse {
-        cdn: "https://transportia-cdn.dawn.rest".to_string(),
+        cdn: std::env::var("CDN").unwrap().to_string(),
         presets: Presets {
             bee_network: vec![
                 "BNSM".to_string(),

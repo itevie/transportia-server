@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Postgres, QueryBuilder, query_as, query_scalar};
 
 use crate::db::Database;
-use crate::db::resource::tram::tram_announcement_audio_def::TramAnnouncementAudio;
+use crate::db::resource::train::tram_announcement_audio_def::TramAnnouncementAudio;
 
 pub static SQL_TRAM_ANNOUNCEMENT_AUDIO: &str = r#"
 CREATE TABLE IF NOT EXISTS tram_announcement_audios (
@@ -15,13 +15,15 @@ CREATE TABLE IF NOT EXISTS tram_announcement_audios (
     file_name TEXT NOT NULL,
     audio_group TEXT NOT NULL,
     label TEXT,
-    operator_id BIGINT REFERENCES tram_operators(id),
-    route_id BIGINT REFERENCES tram_routes(id),
-    next_stop_id BIGINT REFERENCES tram_stops(id),
+    operator_id BIGINT REFERENCES train_operators(id),
+    route_id BIGINT,
+    next_stop_id BIGINT,
     created_at TEXT NOT NULL,
     UNIQUE(file_name, audio_group)
 )
 "#;
+// route_id BIGINT REFERENCES tram_routes(id),
+// next_stop_id BIGINT REFERENCES tram_stops(id),
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct TramAnnouncementAudioQuery {
@@ -205,7 +207,7 @@ impl TramAnnouncementAudios {
                     .unwrap_or_default()
                     .to_string();
 
-                println!("Found tram announcement: {} {}", file_name, audio_group);
+                println!("Found train announcement: {} {}", file_name, audio_group);
 
                 audios.push(TramAnnouncementAudio {
                     id: 0,

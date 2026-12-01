@@ -3,7 +3,7 @@ use sqlx::FromRow;
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
-pub struct TramOperator {
+pub struct TrainOperator {
     pub id: i64,
     pub name: String,
     pub location: Option<String>,

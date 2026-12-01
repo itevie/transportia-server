@@ -29,19 +29,19 @@ use crate::db::resource::photo::model_bus_photo_details::{
     ModelBusPhotoDetailsManager, SQL_MODEL_BUS_PHOTO_DETAILS,
 };
 use crate::db::resource::photo::photo::{Photos, SQL_PHOTOS};
-use crate::db::resource::photo::tram_photo_details::{
-    TramPhotoDetailsManager, SQL_TRAM_PHOTO_DETAILS,
+use crate::db::resource::photo::train_photo_details::{
+    TrainPhotoDetailsManager, SQL_TRAIN_PHOTO_DETAILS,
 };
 use crate::db::resource::star_rating::star_rating::{PhotoRatings, SQL_PHOTO_RATING};
-use crate::db::resource::tram::tram::{Trams, SQL_TRAM};
-use crate::db::resource::tram::tram_announcement_audio::{
+use crate::db::resource::train::train::{Trains, SQL_TRAIN};
+use crate::db::resource::train::tram_announcement_audio::{
     TramAnnouncementAudios, SQL_TRAM_ANNOUNCEMENT_AUDIO,
 };
-use crate::db::resource::tram::tram_livery::{TramLiveries, SQL_TRAM_LIVERY};
-use crate::db::resource::tram::tram_operator::{TramOperators, SQL_TRAM_OPERATOR};
-use crate::db::resource::tram::tram_route::SQL_TRAM_ROUTE;
-use crate::db::resource::tram::tram_stop::{TramStops, SQL_TRAM_STOP};
-use crate::db::resource::tram::tram_type::{TramTypes, SQL_TRAM_TYPE};
+use crate::db::resource::train::train_livery::{TramLiveries, SQL_TRAIN_LIVERY};
+use crate::db::resource::train::train_operator::{TramOperators, SQL_TRAIN_OPERATOR};
+use crate::db::resource::train::tram_route::SQL_TRAM_ROUTE;
+use crate::db::resource::train::tram_stop::{TramStops, SQL_TRAM_STOP};
+use crate::db::resource::train::train_class::{TrainClasses, SQL_TRAIN_CLASS};
 use crate::db::resource::transxchange::line::{TxLines, SQL_TX_LINE};
 use crate::db::resource::transxchange::operator::{TxOperators, SQL_TX_OPERATOR};
 use crate::db::resource::user::{Users, SQL_USER};
@@ -68,14 +68,14 @@ pub struct Database {
     pub comment_threads: CommentThreads,
     pub comments: Comments,
     pub favourites_groups: FavouriteGroups,
-    pub trams: Trams,
-    pub tram_liveries: TramLiveries,
-    pub tram_types: TramTypes,
-    pub tram_operators: TramOperators,
+    pub trains: Trains,
+    pub train_liveries: TramLiveries,
+    pub train_types: TrainClasses,
+    pub train_operators: TramOperators,
     pub tram_stops: TramStops,
     pub model_buses: ModelBuses,
     pub model_bus_ownerships: ModelBusOwnerships,
-    pub tram_photo_details: TramPhotoDetailsManager,
+    pub train_photo_details: TrainPhotoDetailsManager,
     pub tram_announcement_audios: TramAnnouncementAudios,
     pub model_bus_photo_details: ModelBusPhotoDetailsManager,
 }
@@ -123,13 +123,13 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
 
     execute_sql!(SQL_COMMENT);
 
-    execute_sql!(SQL_TRAM_LIVERY);
-    execute_sql!(SQL_TRAM_TYPE);
-    execute_sql!(SQL_TRAM_OPERATOR);
-    execute_sql!(SQL_TRAM);
-    execute_sql!(SQL_TRAM_PHOTO_DETAILS);
-    execute_sql!(SQL_TRAM_STOP);
-    execute_sql!(SQL_TRAM_ROUTE);
+    execute_sql!(SQL_TRAIN_LIVERY);
+    execute_sql!(SQL_TRAIN_CLASS);
+    execute_sql!(SQL_TRAIN_OPERATOR);
+    execute_sql!(SQL_TRAIN);
+    execute_sql!(SQL_TRAIN_PHOTO_DETAILS);
+    // execute_sql!(SQL_TRAM_STOP);
+    // execute_sql!(SQL_TRAM_ROUTE);
     execute_sql!(SQL_TRAM_ANNOUNCEMENT_AUDIO);
 
     execute_sql!(SQL_MODEL_BUSES);
@@ -157,14 +157,14 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
         comment_threads: CommentThreads::new(pool.clone()),
         comments: Comments::new(pool.clone()),
         favourites_groups: FavouriteGroups::new(pool.clone()),
-        trams: Trams::new(pool.clone()),
-        tram_liveries: TramLiveries::new(pool.clone()),
-        tram_types: TramTypes::new(pool.clone()),
-        tram_operators: TramOperators::new(pool.clone()),
+        trains: Trains::new(pool.clone()),
+        train_liveries: TramLiveries::new(pool.clone()),
+        train_types: TrainClasses::new(pool.clone()),
+        train_operators: TramOperators::new(pool.clone()),
         tram_stops: TramStops::new(pool.clone()),
         model_buses: ModelBuses::new(pool.clone()),
         model_bus_ownerships: ModelBusOwnerships::new(pool.clone()),
-        tram_photo_details: TramPhotoDetailsManager::new(pool.clone()),
+        train_photo_details: TrainPhotoDetailsManager::new(pool.clone()),
         tram_announcement_audios: TramAnnouncementAudios::new(pool.clone()),
         model_bus_photo_details: ModelBusPhotoDetailsManager::new(pool.clone()),
     };

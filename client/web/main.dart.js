@@ -33179,7 +33179,7 @@ j=k.b
 m=m+l+(j.a+"="+A.dL(1,J.c8(j.b),B.I,!0))}i=J
 h=t.j
 s=3
-return A.f($.aO().bi("/trams"+m),$async$y_)
+return A.f($.aO().bi("/trains"+m),$async$y_)
 case 3:p=i.bN(h.a(a0),new A.aee(),t.Yx)
 p=A.U(p,p.$ti.i("a4.E"))
 q=p
@@ -33190,7 +33190,7 @@ return A.j($async$y_,r)},
 Sv(a){var s=0,r=A.k(t.b6),q,p
 var $async$Sv=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:s=3
-return A.f($.aO().bi("/trams/"+a),$async$Sv)
+return A.f($.aO().bi("/trains/"+a),$async$Sv)
 case 3:p=c
 if(p==null){q=null
 s=1
@@ -33202,7 +33202,7 @@ return A.j($async$Sv,r)},
 aeb(a,b,c,d,e,f,g){var s=0,r=A.k(t.S),q,p
 var $async$aeb=A.l(function(h,i){if(h===1)return A.h(i,r)
 for(;;)switch(s){case 0:s=3
-return A.f($.aO().ff("/trams",A.al(["id",0,"operator_id",e,"fleet",b,"livery_id",null,"tram_type_id",f,"garage",c,"withdrawn",g,"name",d,"branding",a],t.N,t.X)),$async$aeb)
+return A.f($.aO().ff("/trains",A.al(["id",0,"operator_id",e,"fleet",b,"livery_id",null,"tram_type_id",f,"garage",c,"withdrawn",g,"name",d,"branding",a],t.N,t.X)),$async$aeb)
 case 3:p=i
 if(typeof p=="number"){q=B.d.d1(p)
 s=1
@@ -33214,14 +33214,14 @@ return A.j($async$aeb,r)},
 aec(a){var s=0,r=A.k(t.H)
 var $async$aec=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:s=2
-return A.f($.aO().nf("/trams/"+a),$async$aec)
+return A.f($.aO().nf("/trains/"+a),$async$aec)
 case 2:return A.i(null,r)}})
 return A.j($async$aec,r)},
 aef(a){var s=0,r=A.k(t.xu),q,p,o
 var $async$aef=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:p=t.N
 s=3
-return A.f($.aO().ff("/trams/csv",A.al(["csv",a],p,p)),$async$aef)
+return A.f($.aO().ff("/trains/csv",A.al(["csv",a],p,p)),$async$aef)
 case 3:o=c
 if(!t.j.b(o))throw A.o(B.OQ)
 p=J.bN(o,new A.aeg(),t.Yx)
@@ -33237,7 +33237,7 @@ for(;;)switch(s){case 0:o=$.aO()
 n=J.bN(a,new A.aea(),t.xE)
 n=A.U(n,n.$ti.i("a4.E"))
 s=3
-return A.f(o.ff("/trams/bulk",A.al(["trams",n],t.N,t.E0)),$async$ae9)
+return A.f(o.ff("/trains/bulk",A.al(["trains",n],t.N,t.E0)),$async$ae9)
 case 3:p=c
 if(!A.n2(p))throw A.o(B.OP)
 q=p
@@ -33281,7 +33281,7 @@ j=k.b
 m=m+l+(j.a+"="+A.dL(1,J.c8(j.b),B.I,!0))}i=J
 h=t.j
 s=3
-return A.f($.aO().bi("/tram-announcement-audios"+m),$async$ae_)
+return A.f($.aO().bi("/train-announcement-audios"+m),$async$ae_)
 case 3:p=i.bN(h.a(e),new A.ae1(),t.oM)
 p=A.U(p,p.$ti.i("a4.E"))
 q=p
@@ -33294,7 +33294,7 @@ var $async$adX=A.l(function(a,b){if(a===1)return A.h(b,r)
 for(;;)switch(s){case 0:o=J
 n=t.j
 s=3
-return A.f($.aO().bi("/tram-announcement-audios/groups"),$async$adX)
+return A.f($.aO().bi("/train-announcement-audios/groups"),$async$adX)
 case 3:p=o.bN(n.a(b),new A.adY(),t.N)
 p=A.U(p,p.$ti.i("a4.E"))
 q=p
@@ -33325,7 +33325,7 @@ var $async$Ss=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:o=J
 n=t.j
 s=3
-return A.f($.aO().bi("/tram-operators?query="+A.dL(1,a,B.I,!0)),$async$Ss)
+return A.f($.aO().bi("/train-operators?query="+A.dL(1,a,B.I,!0)),$async$Ss)
 case 3:p=o.bN(n.a(c),new A.ae5(),t.Zi)
 p=A.U(p,p.$ti.i("a4.E"))
 q=p
@@ -33336,7 +33336,7 @@ return A.j($async$Ss,r)},
 ae4(a){var s=0,r=A.k(t.jO),q,p
 var $async$ae4=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:s=3
-return A.f($.aO().bi("/tram-operators/"+a),$async$ae4)
+return A.f($.aO().bi("/train-operators/"+a),$async$ae4)
 case 3:p=c
 if(p==null){q=null
 s=1
@@ -33352,7 +33352,7 @@ n=A.z(t.N,t.K)
 n.n(0,"id",0)
 n.n(0,"name",a)
 s=3
-return A.f(o.ff("/tram-operators",n),$async$ae3)
+return A.f(o.ff("/train-operators",n),$async$ae3)
 case 3:p=c
 if(typeof p=="number"){q=B.d.d1(p)
 s=1
@@ -33408,7 +33408,7 @@ var $async$Su=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:o=J
 n=t.j
 s=3
-return A.f($.aO().bi("/tram-types?query="+A.dL(1,a,B.I,!0)),$async$Su)
+return A.f($.aO().bi("/train-types?query="+A.dL(1,a,B.I,!0)),$async$Su)
 case 3:p=o.bN(n.a(c),new A.ae8(),t._9)
 p=A.U(p,p.$ti.i("a4.E"))
 q=p
@@ -33419,7 +33419,7 @@ return A.j($async$Su,r)},
 ae7(a){var s=0,r=A.k(t.S),q,p
 var $async$ae7=A.l(function(b,c){if(b===1)return A.h(c,r)
 for(;;)switch(s){case 0:s=3
-return A.f($.aO().ff("/tram-types",A.al(["id",0,"name",a],t.N,t.K)),$async$ae7)
+return A.f($.aO().ff("/train-types",A.al(["id",0,"name",a],t.N,t.K)),$async$ae7)
 case 3:p=c
 if(typeof p=="number"){q=B.d.d1(p)
 s=1
@@ -34097,7 +34097,7 @@ return A.f(A.l_(a,B.EF,A.L("Are you sure you want to add "+n.gE(o)+" vehicles fr
 case 5:if(!e){s=1
 break}s=6
 return A.f(b.ud(B.i.j(p)),$async$DI)
-case 6:A.eo(a,A.L("Added "+n.gE(o)+" trams!",null,null,null,null,null,null,null),B.aB,B.au)
+case 6:A.eo(a,A.L("Added "+n.gE(o)+" trains!",null,null,null,null,null,null,null),B.aB,B.au)
 c.$0()
 case 1:return A.i(q,r)}})
 return A.j($async$DI,r)},
@@ -112280,7 +112280,7 @@ HI(a,b,c,d,e,f,g){return this.aKY(a,b,c,d,e,f,g)},
 aKY(a,b,c,d,e,f,g){var s=0,r=A.k(t.H),q=this
 var $async$HI=A.l(function(h,i){if(h===1)return A.h(i,r)
 for(;;)switch(s){case 0:s=2
-return A.f($.aO().iE("/trams/"+q.a,A.al(["operator_id",e,"fleet",b,"livery_id",null,"tram_type_id",f,"garage",c,"withdrawn",g,"name",d,"branding",a],t.N,t.z)),$async$HI)
+return A.f($.aO().iE("/trains/"+q.a,A.al(["operator_id",e,"fleet",b,"livery_id",null,"tram_type_id",f,"garage",c,"withdrawn",g,"name",d,"branding",a],t.N,t.z)),$async$HI)
 case 2:return A.i(null,r)}})
 return A.j($async$HI,r)}}
 A.aed.prototype={
@@ -112345,7 +112345,7 @@ p.n(0,"livery_id",null)
 p.n(0,"vehicle_type_id",e)
 p.n(0,"operator_id",c)
 s=2
-return A.f($.aO().iE("/photos/"+q.a+"/tram-details",p),$async$Hz)
+return A.f($.aO().iE("/photos/"+q.a+"/train-details",p),$async$Hz)
 case 2:return A.i(null,r)}})
 return A.j($async$Hz,r)}}
 A.ae6.prototype={
@@ -112456,7 +112456,7 @@ break A}if("/photos"===r){q="Bus Photos"
 break A}if("/checklists"===r){q="Your Checklists"
 break A}if("/tools"===r){q="Transportia Tools"
 break A}if("/vehicles"===r){q="Bus Search"
-break A}if("/trams"===r){q="Tram Search"
+break A}if("/trains"===r){q="Tram Search"
 break A}if("/settings"===r){q=d
 break A}q="Transportia"
 break A}o=B.b.p(B.T0,p)
@@ -113997,7 +113997,7 @@ case 4:p=7
 l=n.a.c
 $.aO()
 s=10
-return A.f(n.d.vv(new A.Lz("/tram-announcement-audios/"+l.a+"/file",null)),$async$lv)
+return A.f(n.d.vv(new A.Lz("/train-announcement-audios/"+l.a+"/file",null)),$async$lv)
 case 10:p=2
 s=9
 break
@@ -114347,7 +114347,7 @@ case 4:p=7
 l=n.a.c
 $.aO()
 s=10
-return A.f(n.d.vv(new A.Lz("/tram-announcement-audios/"+l.a+"/file",null)),$async$lv)
+return A.f(n.d.vv(new A.Lz("/train-announcement-audios/"+l.a+"/file",null)),$async$lv)
 case 10:p=2
 s=9
 break
@@ -114407,10 +114407,10 @@ if(p!=null)r.push(new A.cf(p.b,m,m))
 return A.e3(A.dc(!1,m,!0,A.aa(A.b([s,new A.av(B.ay,A.aa(r,B.y,B.f,B.h),m)],q),B.bD,B.f,B.h),m,!0,m,m,m,m,m,m,m,m,m,m,m,m,new A.aXJ(n,a),m,m,m,m,m,m),B.aG,m,m,m,m)}}
 A.aXJ.prototype={
 $0(){var s=this.a.a.c
-A.bk(this.b).bg("/tram/"+s.a,null)},
+A.bk(this.b).bg("/train/"+s.a,null)},
 $S:0}
 A.aXI.prototype={
-$0(){A.Vm(this.b,"/tram-operator/"+this.a.a.c.c.a,t.X)},
+$0(){A.Vm(this.b,"/train-operator/"+this.a.a.c.c.a,t.X)},
 $S:0}
 A.rs.prototype={
 M(){return new A.aaj()}}
@@ -114975,7 +114975,7 @@ m=l.z
 s=5
 return A.f(A.aeb(o,k,j,p,n,m==null?null:m.a,i),$async$$0)
 case 5:k=q.b
-A.eo(k,A.L("Created tram "+l.e.a.a+"!",null,null,null,null,null,null,null),B.aB,B.au)
+A.eo(k,A.L("Created train "+l.e.a.a+"!",null,null,null,null,null,null,null),B.aB,B.au)
 l=k
 s=3
 break
@@ -114999,7 +114999,7 @@ l=l.z
 s=6
 return A.f(k.HI(n,j,p,o,m,l==null?null:l.a,i),$async$$0)
 case 6:l=q.b
-A.eo(l,A.L("Saved tram details!",null,null,null,null,null,null,null),B.aB,B.au)
+A.eo(l,A.L("Saved train details!",null,null,null,null,null,null,null),B.aB,B.au)
 case 3:k=$.t7
 if(k!=null)A.bk(l).bg(k,null)
 return A.i(null,r)}})
@@ -115020,7 +115020,7 @@ case 4:if(c!==!0||m.e==null){s=1
 break}s=5
 return A.f(A.ae9(n),$async$$1)
 case 5:o=c
-m.Y(t.Pu).f.wn(A.Kf(null,null,null,null,null,B.q,null,A.L("Successfully imported / updated "+A.q(o)+" trams.",null,null,null,null,null,null,null),null,B.fS,null,null,null,null,null,null,null,null,null,null))
+m.Y(t.Pu).f.wn(A.Kf(null,null,null,null,null,B.q,null,A.L("Successfully imported / updated "+A.q(o)+" trains.",null,null,null,null,null,null,null),null,B.fS,null,null,null,null,null,null,null,null,null,null))
 case 1:return A.i(q,r)}})
 return A.j($async$$1,r)},
 $S:886}
@@ -115506,7 +115506,7 @@ s=t.p
 r=A.eN(o,A.aa(A.b([A.ct(o,o,A.bS(B.d1,B.m,o,o),o,o,o,new A.aNe(),o,o,o,"View photo",o),A.ct(o,o,A.bS(B.dr,B.m,o,o),o,o,o,new A.aNf(),o,o,o,"Favourite this photo",o)],s),B.j,B.f,B.h),o,o,o,20,20,o)
 q=A.L("Transportia",o,o,o,o,A.e0(o,o,B.m,o,o,o,o,o,o,o,o,24,o,o,B.bd,o,o,!0,o,o,o,o,o,A.b([new A.lB(B.o,new A.n(3,3),4)],j),o,o),o,o)
 p=A.b7(a,B.ap,n).w.a.a<600?200:350
-n=A.b7(a,B.ap,n).w.a.a<600?"Welcome to Transportia, a place for transport enthusiasts to come together.":"Welcome to Transportia, a place for transport enthusiasts to come together. Discover and share photography, explore bus and tram fleets, browse model bus collections, and much more."
+n=A.b7(a,B.ap,n).w.a.a<600?"Welcome to Transportia, a place for transport enthusiasts to come together.":"Welcome to Transportia, a place for transport enthusiasts to come together. Discover and share photography, explore bus and train fleets, browse model bus collections, and much more."
 j=A.b([new A.au(1/0,m.a.b/4,k,o),l,r,A.eN(20,A.aa(A.b([q,new A.au(p,o,A.L(n,o,o,o,o,A.e0(o,o,B.m,o,o,o,o,o,o,o,o,o,o,o,o,o,o,!0,o,o,o,o,o,A.b([new A.lB(B.o,new A.n(3,3),4)],j),o,o),o,o),o)],s),B.y,B.f,B.h),o,o,20,o,o,o)],s)
 n=A.aI(A.aa(A.b([A.L("Activity Feed",o,o,o,o,o,o,o)],s),B.j,B.f,B.h),2)
 p=this.d
@@ -115782,7 +115782,7 @@ s=1
 break}n=p.c
 n.toString
 s=4
-return A.f(A.l_(n,A.L("Confirm type change",null,null,null,null,null,null,null),A.L("Are you sure you want to change this photo's type? All details about bus, tram, etc will be removed (e.g. reg. fleet).",null,null,null,null,null,null,null)),$async$ul)
+return A.f(A.l_(n,A.L("Confirm type change",null,null,null,null,null,null,null),A.L("Are you sure you want to change this photo's type? All details about bus, train, etc will be removed (e.g. reg. fleet).",null,null,null,null,null,null,null)),$async$ul)
 case 4:if(!b){s=1
 break}s=5
 return A.f(p.d.HG(o),$async$ul)
@@ -116722,7 +116722,7 @@ if(q!=null)r.push(new A.cf(q.b,s,s))
 return A.fC(!1,s,s,s,!0,s,s,!0,s,s,s,s,s,s,s,new A.aY4(this.a,a),!1,s,s,s,s,s,s,A.aa(r,B.y,B.f,B.h),s,B.dt,s)},
 $S:912}
 A.aY4.prototype={
-$0(){A.bk(this.a).bg("/tram/"+this.b.a,null)},
+$0(){A.bk(this.a).bg("/train/"+this.b.a,null)},
 $S:0}
 A.wJ.prototype={
 M(){return new A.a9L(A.b([],t.It),A.b([],t.f4),A.b([],t.x1))}}
@@ -117555,7 +117555,7 @@ return A.aI(A.cM(new A.lt(a,s),s,B.p,s,s,B.C),1)},
 $S:103}
 A.BE.prototype={
 v(a){var s=null
-return A.ul(s,A.b([B.a_Q],t.qo),new A.aE5(),!1,s,s,new A.aE6(),s,new A.aE7(),new A.aE8(),s,"Search tram audio announcements...",t.oM)}}
+return A.ul(s,A.b([B.a_Q],t.qo),new A.aE5(),!1,s,s,new A.aE6(),s,new A.aE7(),new A.aE8(),s,"Search train audio announcements...",t.oM)}}
 A.aE6.prototype={
 $1(a){return this.a94(a)},
 a94(a){var s=0,r=A.k(t.KF),q,p,o,n
@@ -117613,7 +117613,7 @@ return A.aI(A.cM(new A.lt(a,s),s,B.p,s,s,B.C),1)},
 $S:103}
 A.BG.prototype={
 v(a){var s=null
-return A.ul(new A.aEy(a),A.b([B.CZ,B.D_],t.qo),new A.aEz(),!1,s,s,new A.aEA(),s,new A.aEB(),new A.aEC(),s,"Search trams...",t.Yx)}}
+return A.ul(new A.aEy(a),A.b([B.CZ,B.D_],t.qo),new A.aEz(),!1,s,s,new A.aEA(),s,new A.aEB(),new A.aEC(),s,"Search trains...",t.Yx)}}
 A.aEz.prototype={
 $1(a){a.dy=0},
 $S:61}
@@ -117636,7 +117636,7 @@ case 1:return A.i(q,r)}})
 return A.j($async$$1,r)},
 $S:928}
 A.aEy.prototype={
-$0(){A.bk(this.a).bg("/trams/create",null)},
+$0(){A.bk(this.a).bg("/trains/create",null)},
 $S:0}
 A.aEB.prototype={
 $1(a){var s=null
@@ -118514,18 +118514,18 @@ $0(){A.bk(this.a).bg("/tools/resources",null)},
 $S:11}
 A.Bz.prototype={
 v(a){var s=null,r=t.p
-return A.cM(A.aa(A.b([new A.cf("Trams",s,s),new A.qy(A.aa(A.b([A.L("Tram Liveries",s,s,s,s,s,s,s),new A.cf("Manage tram liveries and their display image",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDX(),s),new A.qy(A.aa(A.b([A.L("Tram Types",s,s,s,s,s,s,s),new A.cf("The actual model / type of the tram",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDY(a),s),new A.qy(A.aa(A.b([A.L("Tram Operators",s,s,s,s,s,s,s),new A.cf("Operators of trams linked to the tram itself, such as Metrolink",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDZ(a),s),new A.cf("Tram Routes",s,s),new A.qy(A.aa(A.b([A.L("Tram Stops",s,s,s,s,s,s,s),new A.cf("Define all the stops trams use.",s,s)],r),B.y,B.f,B.h),B.c5,new A.aE_(a),s)],r),B.y,B.f,B.h),s,B.p,s,s,B.C)}}
+return A.cM(A.aa(A.b([new A.cf("Trams",s,s),new A.qy(A.aa(A.b([A.L("Tram Liveries",s,s,s,s,s,s,s),new A.cf("Manage train liveries and their display image",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDX(),s),new A.qy(A.aa(A.b([A.L("Tram Types",s,s,s,s,s,s,s),new A.cf("The actual model / type of the train",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDY(a),s),new A.qy(A.aa(A.b([A.L("Tram Operators",s,s,s,s,s,s,s),new A.cf("Operators of trains linked to the train itself, such as Metrolink",s,s)],r),B.y,B.f,B.h),B.c5,new A.aDZ(a),s),new A.cf("Tram Routes",s,s),new A.qy(A.aa(A.b([A.L("Tram Stops",s,s,s,s,s,s,s),new A.cf("Define all the stops trains use.",s,s)],r),B.y,B.f,B.h),B.c5,new A.aE_(a),s)],r),B.y,B.f,B.h),s,B.p,s,s,B.C)}}
 A.aDX.prototype={
 $0(){},
 $S:11}
 A.aDY.prototype={
-$0(){A.bk(this.a).bg("/tools/resources/tram-types",null)},
+$0(){A.bk(this.a).bg("/tools/resources/train-types",null)},
 $S:11}
 A.aDZ.prototype={
-$0(){A.bk(this.a).bg("/tools/resources/tram-operators",null)},
+$0(){A.bk(this.a).bg("/tools/resources/train-operators",null)},
 $S:11}
 A.aE_.prototype={
-$0(){A.bk(this.a).bg("/tools/resources/tram-operators",null)},
+$0(){A.bk(this.a).bg("/tools/resources/train-operators",null)},
 $S:11}
 A.wB.prototype={
 M(){return new A.a9y(A.b([],t.zG))}}
@@ -118551,7 +118551,7 @@ A.aXk.prototype={
 $1(a){this.a.fc(a)},
 $S:7}
 A.aXl.prototype={
-$0(){A.bk(this.a).bg("/tram-operators/create",null)},
+$0(){A.bk(this.a).bg("/train-operators/create",null)},
 $S:0}
 A.aXm.prototype={
 $1(a){return new A.rl(a,null)},
@@ -118570,7 +118570,7 @@ return A.f(A.Su(a),$async$fc)
 case 2:q.C(new p.aXs(q,c))
 return A.i(null,r)}})
 return A.j($async$fc,r)},
-v(a){var s=null,r=t.p,q=A.aw(A.b([A.aI(A.b7i("Search tram types...",new A.aXp(this)),1),B.a5,A.anU(B.ds,new A.aXq(a),s)],r),B.j,B.f,B.h,0,s),p=J.bN(this.d,new A.aXr(this),t.wA)
+v(a){var s=null,r=t.p,q=A.aw(A.b([A.aI(A.b7i("Search train types...",new A.aXp(this)),1),B.a5,A.anU(B.ds,new A.aXq(a),s)],r),B.j,B.f,B.h,0,s),p=J.bN(this.d,new A.aXr(this),t.wA)
 p=A.U(p,p.$ti.i("a4.E"))
 return A.aa(A.b([q,B.af,A.aI(A.mp(p,s,s,s,!1),1)],r),B.j,B.f,B.h)}}
 A.aXs.prototype={
@@ -118580,7 +118580,7 @@ A.aXp.prototype={
 $1(a){this.a.fc(a)},
 $S:7}
 A.aXq.prototype={
-$0(){A.bk(this.a).bg("/tram-types/create",null)},
+$0(){A.bk(this.a).bg("/train-types/create",null)},
 $S:0}
 A.aXr.prototype={
 $1(a){return new A.rm(a,new A.aXo(this.a),null)},
@@ -119180,7 +119180,7 @@ gaA5(){var s=A.mk(new A.a7(A.b(this.c.split("/"),t.s),new A.aB7(),t.gD))
 return"/"+A.q(s==null?"":s)},
 io(a,b,c,d){var s=null,r=A.bS(b,s,s,s),q=A.L(c,s,s,s,s,s,s,s)
 return A.fC(!1,s,s,s,!0,s,s,!0,s,s,r,s,s,s,s,new A.aB6(this,d),this.gaA5()===d,s,s,s,s,s,s,q,s,s,s)},
-v(a){var s=this,r=t.p,q=A.b([B.YP,s.io(a,B.mv,"Home","/"),s.io(a,B.Pb,"Forum","/forums"),B.d_,s.io(a,B.my,"Bus Photos","/photos"),s.io(a,B.aP,"Bus Search","/vehicles"),B.d_,s.io(a,B.c5,"Tram Photos","/tram-photos"),s.io(a,B.c5,"Tram Search","/trams"),s.io(a,B.rw,"Tram Announcements","/tram-announcements"),B.d_,s.io(a,B.aP,"Model Bus Photos","/model-bus-photos"),s.io(a,B.aP,"Model Directory","/model-buses")],r),p=s.d
+v(a){var s=this,r=t.p,q=A.b([B.YP,s.io(a,B.mv,"Home","/"),s.io(a,B.Pb,"Forum","/forums"),B.d_,s.io(a,B.my,"Bus Photos","/photos"),s.io(a,B.aP,"Bus Search","/vehicles"),B.d_,s.io(a,B.c5,"Tram Photos","/train-photos"),s.io(a,B.c5,"Tram Search","/trains"),s.io(a,B.rw,"Tram Announcements","/train-announcements"),B.d_,s.io(a,B.aP,"Model Bus Photos","/model-bus-photos"),s.io(a,B.aP,"Model Directory","/model-buses")],r),p=s.d
 if(p)q.push(s.io(a,B.aP,"My Models","/my-model-buses"))
 q.push(s.io(a,B.PC,"Model Listings","/model-bus-listings"))
 if(p)B.b.J(q,A.b([B.d_,B.YJ,s.io(a,B.d2,"Checklists","/checklists"),s.io(a,B.dr,"Favourites","/favourites"),s.io(a,B.ru,"Tools","/tools"),s.io(a,B.mA,"Settings","/settings")],r))
@@ -119395,7 +119395,7 @@ case 1:return A.i(q,r)}})
 return A.j($async$$3,r)},
 $S:25}
 A.b0o.prototype={
-$0(){A.bk(this.a).bg("/tram/"+this.b.a,null)},
+$0(){A.bk(this.a).bg("/train/"+this.b.a,null)},
 $S:0}
 A.b0P.prototype={
 $3(a,b,c){return this.a9x(a,b,c)},
@@ -119411,7 +119411,7 @@ case 1:return A.i(q,r)}})
 return A.j($async$$3,r)},
 $S:25}
 A.b0m.prototype={
-$0(){A.bk(this.a).bg("/trams/"+this.b.a+"/edit",null)},
+$0(){A.bk(this.a).bg("/trains/"+this.b.a+"/edit",null)},
 $S:0}
 A.b0n.prototype={
 $0(){var s=0,r=A.k(t.H),q,p=this,o,n
@@ -119419,11 +119419,11 @@ var $async$$0=A.l(function(a,b){if(a===1)return A.h(b,r)
 for(;;)switch(s){case 0:o=p.a
 n=p.b
 s=3
-return A.f(A.l_(o,A.L("Delete "+n.d+"?",null,null,null,null,null,null,null),A.L("Are you sure you want to delete this tram?",null,null,null,null,null,null,null)),$async$$0)
+return A.f(A.l_(o,A.L("Delete "+n.d+"?",null,null,null,null,null,null,null),A.L("Are you sure you want to delete this train?",null,null,null,null,null,null,null)),$async$$0)
 case 3:if(!b){s=1
 break}s=4
 return A.f(A.aec(n.a),$async$$0)
-case 4:A.eo(o,A.L("Deleted tram "+n.gfJ(),null,null,null,null,null,null,null),B.aB,B.au)
+case 4:A.eo(o,A.L("Deleted train "+n.gfJ(),null,null,null,null,null,null,null),B.aB,B.au)
 o=p.c
 if(o!=null)o.$0()
 case 1:return A.i(q,r)}})
@@ -120217,7 +120217,7 @@ r=s.gfJ()
 return A.aZl(a,new A.cf(q+r,null,null),"/operator/"+s.a,this.e===!0,null)}}
 A.a_W.prototype={
 v(a){var s=this.c
-return A.aZl(a,new A.cf(this.d+s.b,null,null),"/tram-operator/"+s.a,!1,null)}}
+return A.aZl(a,new A.cf(this.d+s.b,null,null),"/train-operator/"+s.a,!1,null)}}
 A.Hr.prototype={
 v(a){var s=this.c
 A.DN()
@@ -124729,7 +124729,7 @@ B.ex=new A.yf(3,3,"mixed")
 B.aP=new A.am(57813,"MaterialIcons",null,!1)
 B.dS=new A.hU(1,"Vehicle",B.aP,1,"vehicle")
 B.c5=new A.am(58998,"MaterialIcons",null,!1)
-B.fy=new A.hU(2,"Tram",B.c5,2,"tram")
+B.fy=new A.hU(2,"Tram",B.c5,2,"train")
 B.d2=new A.am(984417,"MaterialIcons",null,!1)
 B.dT=new A.hU(0,"Service",B.d2,0,"service")
 B.IA=new A.F0(null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
@@ -125198,7 +125198,7 @@ B.ml=new A.nD(!0,!1,!1,!0)
 B.fZ=new A.fy(0,"Photo",0,"photo")
 B.eK=new A.fy(2,"Vehicle",2,"vehicle")
 B.ri=new A.fy(6,"Comment",6,"comment")
-B.iU=new A.fy(7,"Tram",7,"tram")
+B.iU=new A.fy(7,"Tram",7,"train")
 B.ac0=new A.UV(0,"any")
 B.OB=new A.UV(5,"custom")
 B.OC=new A.Gh(null)
@@ -125227,15 +125227,15 @@ B.ar=new A.iZ(500)
 B.h0=new A.iZ(600)
 B.ro=new A.eg("Invalid method call",null,null)
 B.OJ=new A.eg("Invalid envelope",null,null)
-B.OK=new A.eg("Expected the create tram type response to contain an ID.",null,null)
-B.OL=new A.eg("Expected the create tram operator response to contain an ID.",null,null)
-B.OM=new A.eg("Expected the create tram response to contain an ID.",null,null)
+B.OK=new A.eg("Expected the create train type response to contain an ID.",null,null)
+B.OL=new A.eg("Expected the create train operator response to contain an ID.",null,null)
+B.OM=new A.eg("Expected the create train response to contain an ID.",null,null)
 B.ON=new A.eg("Expected envelope, got nothing",null,null)
 B.OO=new A.eg("Expected the create model bus response to contain an ID.",null,null)
 B.rp=new A.eg("Too many percent/permill",null,null)
 B.c4=new A.eg("Message corrupted",null,null)
-B.OP=new A.eg("Expected the bulk upload response to contain the number of created trams.",null,null)
-B.OQ=new A.eg("Expected the CSV preview response to contain a list of trams.",null,null)
+B.OP=new A.eg("Expected the bulk upload response to contain the number of created trains.",null,null)
+B.OQ=new A.eg("Expected the CSV preview response to contain a list of trains.",null,null)
 B.OR=new A.eg("Expected the create model bus ownership response to contain an ID.",null,null)
 B.iY=new A.Gx(0)
 B.bQ=new A.Vi(0,"accepted")
@@ -125634,16 +125634,16 @@ B.T8=s([6.43023796,2.98020421],t.n)
 B.t7=s([B.T7,B.S5,B.U5,B.U8,B.SW,B.T2,B.Tw,B.Ta,B.To,B.SZ,B.T8],t.zg)
 B.SV=s([B.kT,B.kU],A.aA("D<EB>"))
 B.SY=s([18,15,10,12,15,18,15,12,12],t.n)
-B.T0=s(["/upload","/vehicles","/vehicle","/operator","/photos","/model-buses","/checklists","/checklist","/user","/trams","/tools","/model-bus-listings","/tram-photos","/tram-announcements","/my-model-buses","/model-bus-photos","/model-bus","/vehicle-type","/tram-operator","/tram","/livery","/search"],t.s)
+B.T0=s(["/upload","/vehicles","/vehicle","/operator","/photos","/model-buses","/checklists","/checklist","/user","/trains","/tools","/model-bus-listings","/train-photos","/train-announcements","/my-model-buses","/model-bus-photos","/model-bus","/vehicle-type","/train-operator","/train","/livery","/search"],t.s)
 B.Pq=new A.am(58554,"MaterialIcons",null,!1)
 B.QE=new A.bI(B.Pq,null,null,null,null)
 B.GS=new A.id(null,B.QE,null,"Show all photos",t.pA)
 B.f0=new A.fj(0,"Bus",B.aP,0,"bus")
 B.rL=new A.bI(B.aP,null,null,null,null)
 B.GT=new A.id(B.f0,B.rL,null,"Show bus photos",t.pA)
-B.f_=new A.fj(3,"Tram",B.c5,3,"tram")
+B.f_=new A.fj(3,"Tram",B.c5,3,"train")
 B.QI=new A.bI(B.c5,null,null,null,null)
-B.GW=new A.id(B.f_,B.QI,null,"Show tram photos",t.pA)
+B.GW=new A.id(B.f_,B.QI,null,"Show train photos",t.pA)
 B.PS=new A.am(61380,"MaterialIcons",null,!1)
 B.eZ=new A.fj(1,"Model Bus",B.PS,1,"modelBus")
 B.P5=new A.am(57814,"MaterialIcons",null,!1)
@@ -127265,7 +127265,7 @@ B.CX=new A.es(18,"author")
 B.a_Q=new A.es(19,"tramAnnouncementGroup")
 B.nG=new A.es(2,"operator")
 B.a_R=new A.es(20,"vehicleUnique")
-B.a_S=new A.es(3,"tram")
+B.a_S=new A.es(3,"train")
 B.CY=new A.es(4,"vehicle")
 B.CZ=new A.es(6,"tramType")
 B.D_=new A.es(7,"tramOperator")
@@ -129070,10 +129070,10 @@ s($,"bBC","aO",()=>new A.ad2())
 s($,"bBB","l0",()=>new A.adB())
 s($,"bHa","bm3",()=>A.b6f(null,t.uK))
 s($,"bHd","bm5",()=>A.b6f(null,t.uK))
-s($,"bHj","b5f",()=>{var q=null,p=$.bm3(),o=$.bm5(),n=t.yo,m=A.b([A.cs(new A.b42(),"/"),A.cs(new A.b43(),"/settings"),A.cs(new A.b44(),"/search"),A.cs(new A.b4f(),"/upload"),A.cs(new A.b4q(),"/login"),A.cs(new A.b4B(),"/register"),A.cs(new A.b4G(),"/tools"),A.cs(new A.b4H(),"/tools/resources"),A.cs(new A.b4I(),"/tools/resources/trams"),A.cs(new A.b4J(),"/tools/resources/tram-types"),A.cs(new A.b4K(),"/tools/resources/tram-operators"),A.cs(new A.b45(),"/forums"),A.cs(new A.b46(),"/trams"),A.cs(new A.b47(),"/tram/:id"),A.cs(new A.b48(),"/trams/create"),A.cs(new A.b49(),"/trams/:id/edit"),A.cs(new A.b4a(),"/tram-types/create"),A.cs(new A.b4b(),"/tram-operators/create"),A.cs(new A.b4c(),"/tram-operator/:id"),A.cs(new A.b4d(),"/photos"),A.cs(new A.b4e(),"/tram-photos"),A.cs(new A.b4g(),"/tram-announcements"),A.cs(new A.b4h(),"/user/:id"),A.cs(new A.b4i(),"/vehicle/:id"),A.cs(new A.b4j(),"/vehicle-type/:id"),A.cs(new A.b4k(),"/livery/:id"),A.cs(new A.b4l(),"/vehicle/:id/edit"),A.cs(new A.b4m(),"/photo/:id"),A.cs(new A.b4n(),"/vehicles"),A.cs(new A.b4o(),"/operator/:id"),A.cs(new A.b4p(),"/model-bus-listings"),A.cs(new A.b4r(),"/model-buses"),A.cs(new A.b4s(),"/test"),A.cs(new A.b4t(),"/model-bus/:id"),A.cs(new A.b4u(),"/model-bus-photos"),A.cs(new A.b4v(),"/my-model-buses"),A.cs(new A.b4w(),"/model-bus-ownerships/:id/edit"),A.cs(new A.b4x(),"/model-buses/create"),A.cs(new A.b4y(),"/model-bus/:id/edit"),A.cs(new A.b4z(),"/checklists"),A.cs(new A.b4A(),"/checklist/:id"),A.cs(new A.b4C(),"/checklist/:id/edit"),A.cs(new A.b4D(),"/favourites")],n)
+s($,"bHj","b5f",()=>{var q=null,p=$.bm3(),o=$.bm5(),n=t.yo,m=A.b([A.cs(new A.b42(),"/"),A.cs(new A.b43(),"/settings"),A.cs(new A.b44(),"/search"),A.cs(new A.b4f(),"/upload"),A.cs(new A.b4q(),"/login"),A.cs(new A.b4B(),"/register"),A.cs(new A.b4G(),"/tools"),A.cs(new A.b4H(),"/tools/resources"),A.cs(new A.b4I(),"/tools/resources/trains"),A.cs(new A.b4J(),"/tools/resources/train-types"),A.cs(new A.b4K(),"/tools/resources/train-operators"),A.cs(new A.b45(),"/forums"),A.cs(new A.b46(),"/trains"),A.cs(new A.b47(),"/train/:id"),A.cs(new A.b48(),"/trains/create"),A.cs(new A.b49(),"/trains/:id/edit"),A.cs(new A.b4a(),"/train-types/create"),A.cs(new A.b4b(),"/train-operators/create"),A.cs(new A.b4c(),"/train-operator/:id"),A.cs(new A.b4d(),"/photos"),A.cs(new A.b4e(),"/train-photos"),A.cs(new A.b4g(),"/train-announcements"),A.cs(new A.b4h(),"/user/:id"),A.cs(new A.b4i(),"/vehicle/:id"),A.cs(new A.b4j(),"/vehicle-type/:id"),A.cs(new A.b4k(),"/livery/:id"),A.cs(new A.b4l(),"/vehicle/:id/edit"),A.cs(new A.b4m(),"/photo/:id"),A.cs(new A.b4n(),"/vehicles"),A.cs(new A.b4o(),"/operator/:id"),A.cs(new A.b4p(),"/model-bus-listings"),A.cs(new A.b4r(),"/model-buses"),A.cs(new A.b4s(),"/test"),A.cs(new A.b4t(),"/model-bus/:id"),A.cs(new A.b4u(),"/model-bus-photos"),A.cs(new A.b4v(),"/my-model-buses"),A.cs(new A.b4w(),"/model-bus-ownerships/:id/edit"),A.cs(new A.b4x(),"/model-buses/create"),A.cs(new A.b4y(),"/model-bus/:id/edit"),A.cs(new A.b4z(),"/checklists"),A.cs(new A.b4A(),"/checklist/:id"),A.cs(new A.b4C(),"/checklist/:id/edit"),A.cs(new A.b4D(),"/favourites")],n)
 o=A.b([new A.r7(new A.b4E(),o,!0,q,m,q,q)],n)
 return A.bpi(!1,new A.b4F(),q,q,q,"/",p,q,q,!1,q,!0,q,!1,new A.a1Q(new A.axP(o,A.bAA(),5,q)))})
-s($,"bHe","k9",()=>A.al([B.jU,A.hI(B.mz,"Search","/search",!1),B.nS,A.hI(B.ru,"Tools","/tools",!0),B.nZ,A.hI(B.rE,"Notifications","/notifications",!0),B.o_,A.hI(B.mB,"Upload","/upload",!0),B.Du,A.hI(B.j2,"My Profile","/user",!1),B.Dv,A.hI(B.d2,"Checklists","/checklists",!0),B.o0,A.hI(B.mA,"Settings","/settings",!1),B.o1,A.hI(B.dr,"Favourites","/favourites",!1),B.jW,A.hI(B.mv,"Home","/",!1),B.o2,A.hI(B.my,"Bus Photos","/photos",!1),B.jV,A.hI(B.aP,"Bus Search","/vehicles",!1),B.nT,A.hI(B.c5,"Tram Photos","/tram-photos",!1),B.nU,A.hI(B.c5,"Tram Search","/trams",!1),B.nV,A.hI(B.rw,"Tram Announcements","/tram-announcements",!1),B.nW,A.hI(B.aP,"Model Bus Photos","/model-bus-photos",!1),B.nX,A.hI(B.aP,"Model Directory","/model-buses",!1),B.nY,A.hI(B.aP,"My Models","/my-model-buses",!1),B.bl,A.hI(B.PZ,"__divider","",!1)],t.hi,t.VW))
+s($,"bHe","k9",()=>A.al([B.jU,A.hI(B.mz,"Search","/search",!1),B.nS,A.hI(B.ru,"Tools","/tools",!0),B.nZ,A.hI(B.rE,"Notifications","/notifications",!0),B.o_,A.hI(B.mB,"Upload","/upload",!0),B.Du,A.hI(B.j2,"My Profile","/user",!1),B.Dv,A.hI(B.d2,"Checklists","/checklists",!0),B.o0,A.hI(B.mA,"Settings","/settings",!1),B.o1,A.hI(B.dr,"Favourites","/favourites",!1),B.jW,A.hI(B.mv,"Home","/",!1),B.o2,A.hI(B.my,"Bus Photos","/photos",!1),B.jV,A.hI(B.aP,"Bus Search","/vehicles",!1),B.nT,A.hI(B.c5,"Tram Photos","/train-photos",!1),B.nU,A.hI(B.c5,"Tram Search","/trains",!1),B.nV,A.hI(B.rw,"Tram Announcements","/train-announcements",!1),B.nW,A.hI(B.aP,"Model Bus Photos","/model-bus-photos",!1),B.nX,A.hI(B.aP,"Model Directory","/model-buses",!1),B.nY,A.hI(B.aP,"My Models","/my-model-buses",!1),B.bl,A.hI(B.PZ,"__divider","",!1)],t.hi,t.VW))
 s($,"bGM","bad",()=>new A.tU($.a9()))
 s($,"bH5","baj",()=>new A.ao2())
 s($,"bDv","fM",()=>new A.avn())

@@ -32,7 +32,7 @@ pub fn routes() -> Router<HttpState> {
             axum::routing::patch(bus_details::update_details),
         )
         .route(
-            "/photos/{id}/tram-details",
+            "/photos/{id}/train-details",
             axum::routing::patch(tram_details::update_details),
         )
         .route(

@@ -21,7 +21,7 @@ mod model_buses;
 mod photo_ratings;
 pub mod photos;
 pub mod route_checklists;
-mod trams;
+mod trains;
 pub mod transxchange;
 pub mod users;
 mod flickr_proxy;
@@ -53,7 +53,7 @@ pub fn routes() -> Router<HttpState> {
         .merge(bods::routes())
         .merge(comments::routes())
         .merge(favourites_groups::routes())
-        .merge(trams::routes())
+        .merge(trains::routes())
         .merge(model_buses::routes())
 }
 
@@ -128,26 +128,26 @@ pub fn routes() -> Router<HttpState> {
         comments::manage::update_comment,
         comments::manage::delete_comment,
 
-        trams::vehicle::search_trams,
-        trams::vehicle::get_tram,
-        trams::vehicle::create_tram,
-        trams::vehicle::update_tram,
-        trams::vehicle::delete_tram,
-        trams::tram_types::search_tram_types,
-        trams::tram_types::get_tram_type,
-        trams::tram_types::create_tram_type,
-        trams::tram_types::update_tram_type,
-        trams::tram_types::delete_tram_type,
-        trams::tram_operators::search_tram_operators,
-        trams::tram_operators::get_tram_operator,
-        trams::tram_operators::create_tram_operator,
-        trams::tram_operators::update_tram_operator,
-        trams::tram_operators::delete_tram_operator,
-        trams::tram_liveries::search_tram_liveries,
-        trams::tram_liveries::get_tram_livery,
-        trams::tram_liveries::create_tram_livery,
-        trams::tram_liveries::update_tram_livery,
-        trams::tram_liveries::delete_tram_livery,
+        // trams::vehicle::search_trams,
+        // trams::vehicle::get_tram,
+        // trams::vehicle::create_tram,
+        // trams::vehicle::update_tram,
+        // trams::vehicle::delete_tram,
+        // trams::tram_types::search_tram_types,
+        // trams::tram_types::get_tram_type,
+        // trams::tram_types::create_tram_type,
+        // trams::tram_types::update_tram_type,
+        // trams::tram_types::delete_tram_type,
+        // trams::tram_operators::search_tram_operators,
+        // trams::tram_operators::get_tram_operator,
+        // trams::tram_operators::create_tram_operator,
+        // trams::tram_operators::update_tram_operator,
+        // trams::tram_operators::delete_tram_operator,
+        // trams::tram_liveries::search_tram_liveries,
+        // trams::tram_liveries::get_tram_livery,
+        // trams::tram_liveries::create_tram_livery,
+        // trams::tram_liveries::update_tram_livery,
+        // trams::tram_liveries::delete_tram_livery,
 
         model_buses::resource::search_model_buses,
         model_buses::resource::get_model_bus,

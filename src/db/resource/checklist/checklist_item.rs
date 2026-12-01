@@ -9,7 +9,7 @@ use crate::db::resource::checklist::checklist_def::{Checklist, ChecklistType};
 use crate::db::resource::checklist::checklist_item_def::{
     ChecklistItem, ChecklistItemFilledOut, ChecklistObj,
 };
-use crate::db::resource::tram::tram::Trams;
+use crate::db::resource::train::train::Trains;
 use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_CHECKLIST_ITEMS: &str = r#"
@@ -88,7 +88,7 @@ impl ChecklistItems {
                 LEFT JOIN bt_vehicles v
                     ON c.checklist_type = 1
                     AND v.id::TEXT = ci.obj_id
-                LEFT JOIN trams t
+                LEFT JOIN trains t
                     ON c.checklist_type = 2
                     AND t.id::TEXT = ci.obj_id
                 WHERE TRUE
@@ -236,7 +236,7 @@ impl ChecklistItems {
                     .map(|x| ChecklistObj::Service(x)),
                 ChecklistType::Tram => {
                     match db
-                        .trams
+                        .trains
                         .get(
                             item.obj_id
                                 .parse::<i64>()
@@ -245,7 +245,7 @@ impl ChecklistItems {
                         .await?
                     {
                         Some(tram) => Some(ChecklistObj::Tram(
-                            Trams::fill_out(db.clone(), vec![tram], None)
+                            Trains::fill_out(db.clone(), vec![tram], None)
                                 .await?
                                 .into_iter()
                                 .next()

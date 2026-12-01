@@ -291,7 +291,7 @@ impl Photos {
             LEFT JOIN tram_photo_details td
                 ON td.id = p.obj_details_id
 
-            LEFT JOIN trams t
+            LEFT JOIN trains t
                 ON t.id = td.matched_vehicle_id
             "#,
         );
@@ -527,7 +527,7 @@ impl Photos {
                 ON td.id = p.obj_details_id
                 AND p.photo_type = 3
 
-            LEFT JOIN trams t
+            LEFT JOIN trains t
                 ON t.id = td.matched_vehicle_id
 
             LEFT JOIN model_bus_photo_details mbd

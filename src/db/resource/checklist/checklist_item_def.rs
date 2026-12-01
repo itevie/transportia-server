@@ -3,7 +3,7 @@ use crate::db::resource::transxchange::line_def::TxLine;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
-use crate::db::resource::tram::tram_def::TramFilledOut;
+use crate::db::resource::train::train_def::TrainFilledOut;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
 pub struct ChecklistItem {
@@ -33,5 +33,5 @@ pub struct ChecklistItemFilledOut {
 pub enum ChecklistObj {
     Service(TxLine),
     Vehicle(BtVehicleFilleOut),
-    Tram(TramFilledOut),
+    Tram(TrainFilledOut),
 }

@@ -14,7 +14,7 @@ use crate::db::resource::favourite::favourite_def::{
 };
 use crate::db::resource::model_bus::model_bus::ModelBuses;
 use crate::db::resource::photo::photo::Photos;
-use crate::db::resource::tram::tram::Trams;
+use crate::db::resource::train::train::Trains;
 
 pub static SQL_FAVOURITE: &str = r#"
 CREATE TABLE IF NOT EXISTS favourites (
@@ -241,12 +241,12 @@ impl Favourites {
 
                 FavouriteType::Tram => {
                     let tram = db
-                        .trams
+                        .trains
                         .get(target_id)
                         .await?
                         .ok_or(sqlx::Error::RowNotFound)?;
 
-                    let mut result = Trams::fill_out(db.clone(), vec![tram], user_id).await?;
+                    let mut result = Trains::fill_out(db.clone(), vec![tram], user_id).await?;
 
                     FavouriteObject::Tram(result.pop().ok_or(sqlx::Error::RowNotFound)?)
                 }

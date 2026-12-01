@@ -4,7 +4,7 @@ use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
 use crate::db::resource::comment::comment_def::CommentFilledOut;
 use crate::db::resource::model_bus::model_bus_def::ModelBusFilledOut;
 use crate::db::resource::photo::photo_def::PhotoFilledOut;
-use crate::db::resource::tram::tram_def::TramFilledOut;
+use crate::db::resource::train::train_def::TrainFilledOut;
 use crate::db::resource::transxchange::line_def::TxLine;
 use crate::db::resource::transxchange::operator_def::TxOperator;
 use serde::{Deserialize, Serialize};
@@ -79,7 +79,7 @@ impl FromStr for FavouriteType {
             "livery" => Ok(Self::Livery),
             "service" => Ok(Self::Service),
             "comment" => Ok(Self::Comment),
-            "tram" => Ok(Self::Tram),
+            "train" => Ok(Self::Tram),
             "model_bus" => Ok(Self::ModelBus),
             _ => Err(format!("Invalid favourite type: {value}")),
         }
@@ -117,6 +117,6 @@ pub enum FavouriteObject {
     Operator(TxOperator),
     BusPhoto(PhotoFilledOut),
     Comment(CommentFilledOut),
-    Tram(TramFilledOut),
+    Tram(TrainFilledOut),
     ModelBus(ModelBusFilledOut),
 }

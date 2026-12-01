@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT NOT NULL UNIQUE,
     display_name TEXT,
     bio TEXT,
+    profile_picture TEXT,
     password_hash TEXT NOT NULL,
     public_favourites BOOLEAN NOT NULL DEFAULT FALSE,
     public_models BOOLEAN NOT NULL DEFAULT FALSE,

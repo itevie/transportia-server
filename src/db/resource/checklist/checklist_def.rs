@@ -51,7 +51,7 @@ impl FromStr for ChecklistType {
         match value {
             "service" => Ok(Self::Service),
             "vehicle" => Ok(Self::Vehicle),
-            "tram" => Ok(Self::Tram),
+            "train" => Ok(Self::Tram),
             _ => Err(format!("Invalid checklist type: {value}")),
         }
     }

@@ -146,7 +146,7 @@ pub async fn create_route_checklist_item_from_operators(
             .collect::<Vec<_>>(),
         ChecklistType::Tram => state
             .db
-            .trams
+            .trains
             .get_by_operator_id(
                 operator_id.parse()
                     .map_err(|e| ApiError::ValidationError(
@@ -155,7 +155,7 @@ pub async fn create_route_checklist_item_from_operators(
             )
             .await
             .map_err(|_e| {
-                ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
+                ApiError::GenericServerError("Failed to fetch trains for operator".to_string())
             })?
             .iter()
             .map(|x| x.id.to_string())
@@ -258,7 +258,7 @@ pub async fn create_route_checklist_items_from_operators_bulk(
                 .collect::<Vec<_>>(),
             ChecklistType::Tram => state
                 .db
-                .trams
+                .trains
                 .get_by_operator_id(
                     operator_id.parse()
                         .map_err(|e| ApiError::ValidationError(
@@ -267,7 +267,7 @@ pub async fn create_route_checklist_items_from_operators_bulk(
                 )
                 .await
                 .map_err(|_e| {
-                    ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
+                    ApiError::GenericServerError("Failed to fetch trains for operator".to_string())
                 })?
                 .iter()
                 .map(|x| x.id.to_string())
@@ -354,7 +354,7 @@ pub async fn count_lines_from_operators_bulk(
                 .collect::<Vec<_>>(),
             ChecklistType::Tram => state
                 .db
-                .trams
+                .trains
                 .get_by_operator_id(
                     operator_id.parse()
                         .map_err(|e| ApiError::ValidationError(
@@ -363,7 +363,7 @@ pub async fn count_lines_from_operators_bulk(
                 )
                 .await
                 .map_err(|_e| {
-                    ApiError::GenericServerError("Failed to fetch trams for operator".to_string())
+                    ApiError::GenericServerError("Failed to fetch trains for operator".to_string())
                 })?
                 .iter()
                 .map(|x| x.id.to_string())

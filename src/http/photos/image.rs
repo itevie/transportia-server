@@ -22,7 +22,6 @@ pub struct PhotoImageQuery {
 }
 
 const CACHE_DIR: &str = "data/photo_cache";
-const CDN_URL: &str = "https://transportia-cdn.dawn.rest";
 
 fn image_response(bytes: Vec<u8>, content_type: &'static str) -> Response {
     Response::builder()
@@ -37,7 +36,8 @@ fn image_response(bytes: Vec<u8>, content_type: &'static str) -> Response {
 }
 
 async fn fetch_original_image(uploaded_id: &str) -> Result<Vec<u8>, ApiError> {
-    let url = format!("{CDN_URL}/{uploaded_id}");
+    let cdn = std::env::var("CDN").unwrap();
+    let url = format!("{cdn}/{uploaded_id}");
 
     let response = reqwest::get(&url)
         .await

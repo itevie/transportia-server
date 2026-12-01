@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
 use crate::auth::quick::{is_admin, is_trusted_user};
-use crate::db::resource::tram::tram_stop_def::TramStop;
+use crate::db::resource::train::tram_stop_def::TramStop;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{
@@ -41,9 +41,9 @@ pub struct TramStopCreateResponse {
 
 #[utoipa::path(
     get,
-    path = "/tram-stops",
+    path = "/train-stops",
     tag = "Trams",
-    summary = "Search tram stops",
+    summary = "Search train stops",
     params(TramStopSearchQuery),
     responses(
         (
@@ -75,9 +75,9 @@ pub async fn search_tram_stops(
 
 #[utoipa::path(
     get,
-    path = "/tram-stops/{id}",
+    path = "/train-stops/{id}",
     tag = "Trams",
-    summary = "Get tram stop",
+    summary = "Get train stop",
     params(
         ("id" = i64, Path, description = "Tram stop ID")
     ),
@@ -116,9 +116,9 @@ pub async fn get_tram_stop(
 
 #[utoipa::path(
     post,
-    path = "/tram-stops",
+    path = "/train-stops",
     tag = "Trams",
-    summary = "Create a tram stop",
+    summary = "Create a train stop",
     request_body = TramStopCreateRequest,
     responses(
         (
@@ -170,9 +170,9 @@ pub async fn create_tram_stop(
 
 #[utoipa::path(
     patch,
-    path = "/tram-stops/{id}",
+    path = "/train-stops/{id}",
     tag = "Trams",
-    summary = "Update a tram stop",
+    summary = "Update a train stop",
     params(
         ("id" = i64, Path, description = "Tram stop ID")
     ),
@@ -240,9 +240,9 @@ pub async fn update_tram_stop(
 
 #[utoipa::path(
     delete,
-    path = "/tram-stops/{id}",
+    path = "/train-stops/{id}",
     tag = "Trams",
-    summary = "Delete a tram stop",
+    summary = "Delete a train stop",
     params(
         ("id" = i64, Path, description = "Tram stop ID")
     ),
@@ -312,9 +312,9 @@ pub struct TramStopBulkUploadItem {
 
 // #[utoipa::path(
 //     post,
-//     path = "/tram-stops/bulk",
+//     path = "/train-stops/bulk",
 //     tag = "Trams",
-//     summary = "Upload tram stops in bulk",
+//     summary = "Upload train stops in bulk",
 //     request_body = TramStopBulkUpload,
 //     responses(
 //         (status = 201, description = "Tram stops imported successfully", body = usize),
@@ -336,7 +336,7 @@ pub struct TramStopBulkUploadItem {
 //     if body.tram_stops.is_empty() {
 //         return Ok((
 //             StatusCode::BAD_REQUEST,
-//             "No tram stops provided",
+//             "No train stops provided",
 //         ).into_response());
 //     }
 //

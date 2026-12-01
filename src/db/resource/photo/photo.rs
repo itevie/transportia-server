@@ -13,8 +13,8 @@ use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetails;
 use crate::db::resource::photo::model_bus_photo_details::ModelBusPhotoDetailsManager;
 use crate::db::resource::photo::model_bus_photo_details_def::ModelBusPhotoDetails;
 use crate::db::resource::photo::photo_def::{Photo, PhotoDetails, PhotoFilledOut, PhotoSearchResult, PhotoType, PhotoUpdate};
-use crate::db::resource::photo::tram_photo_details::TramPhotoDetailsManager;
-use crate::db::resource::photo::tram_photo_details_def::TramPhotoDetails;
+use crate::db::resource::photo::train_photo_details::TrainPhotoDetailsManager;
+use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetails;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
@@ -190,10 +190,10 @@ impl Photos {
                 ON vt.id = v.vehicle_type_id
             LEFT JOIN bt_liveries vl
                 ON vt.id = v.livery_id
-            LEFT JOIN tram_photo_details td
+            LEFT JOIN train_photo_details td
                 ON td.id = p.obj_details_id
                 AND p.photo_type = 3
-            LEFT JOIN trams t
+            LEFT JOIN trains t
                 ON t.id = td.matched_vehicle_id
             LEFT JOIN model_bus_photo_details mbd
                 ON mbd.id = p.obj_details_id
@@ -290,7 +290,7 @@ impl Photos {
             LEFT JOIN tram_photo_details td
                 ON td.id = p.obj_details_id
                 AND p.photo_type = 3
-            LEFT JOIN trams t
+            LEFT JOIN trains t
                 ON t.id = td.matched_vehicle_id
             WHERE TRUE
             "#,
@@ -698,39 +698,39 @@ impl Photos {
         Ok(details)
     }
 
-    pub async fn get_tram_details(
+    pub async fn get_train_details(
         db: Arc<Database>,
         mut photo: Photo,
-    ) -> sqlx::Result<TramPhotoDetails> {
-        if !matches!(photo.photo_type, PhotoType::Tram) {
+    ) -> sqlx::Result<TrainPhotoDetails> {
+        if !matches!(photo.photo_type, PhotoType::Tram) && !matches!(photo.photo_type, PhotoType::Train) {
             return Err(sqlx::Error::Protocol(
-                "Photo's type is not PhotoType::Tram in get_tram_details".into(),
+                "Photo's type is not PhotoType::Tram or PhotoType::Train in get_train_details".into(),
             ));
         }
 
         if let Some(id) = photo.obj_details_id {
             return db
-                .tram_photo_details
+                .train_photo_details
                 .get(id)
                 .await?
                 .ok_or(sqlx::Error::RowNotFound);
         }
 
         let details_id = db
-            .tram_photo_details
-            .create(&TramPhotoDetails {
+            .train_photo_details
+            .create(&TrainPhotoDetails {
                 id: 0,
                 matched_vehicle_id: None,
                 override_match: false,
                 fleet: None,
                 livery_id: None,
-                vehicle_type_id: None,
+                class_id: None,
                 operator_id: None,
             })
             .await?;
 
         let details = db
-            .tram_photo_details
+            .train_photo_details
             .get(details_id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?;
@@ -796,11 +796,11 @@ impl Photos {
 
                     Some(PhotoDetails::Bus(filled_out_details))
                 }
-                PhotoType::Tram => {
-                    let details = Self::get_tram_details(db.clone(), photo.clone()).await?;
+                PhotoType::Tram | PhotoType::Train => {
+                    let details = Self::get_train_details(db.clone(), photo.clone()).await?;
 
                     let filled_out_details =
-                        TramPhotoDetailsManager::fill_out(db.clone(), details).await?;
+                        TrainPhotoDetailsManager::fill_out(db.clone(), details).await?;
 
                     Some(PhotoDetails::Tram(filled_out_details))
                 }

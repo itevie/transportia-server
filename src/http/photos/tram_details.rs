@@ -1,5 +1,5 @@
 use crate::db::resource::photo::photo::Photos;
-use crate::db::resource::photo::tram_photo_details_def::TramPhotoDetailsUpdate;
+use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetailsUpdate;
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -9,10 +9,10 @@ use crate::extractors::ratelimit::{RateLimit, UpdateRatelimit};
 
 #[utoipa::path(
     patch,
-    path = "/photos/{id}/tram-details",
+    path = "/photos/{id}/train-details",
     tag = "Photos",
-    summary = "Update the tram details for a photo",
-    request_body = TramPhotoDetailsUpdate,
+    summary = "Update the train details for a photo",
+    request_body = TrainPhotoDetailsUpdate,
     responses(
         (
             status = 204,
@@ -31,7 +31,7 @@ pub async fn update_details(
     State(state): State<HttpState>,
     Path(id): Path<i64>,
     _ratelimit: RateLimit<UpdateRatelimit>,
-    Json(update): Json<TramPhotoDetailsUpdate>,
+    Json(update): Json<TrainPhotoDetailsUpdate>,
 ) -> Result<StatusCode, ApiError> {
     // TODO: Require auth and check if user owns it
     let photo = state
@@ -42,13 +42,13 @@ pub async fn update_details(
         .map_err(|err| ApiError::GenericServerError(err.to_string()))?
         .ok_or_else(|| ApiError::NotFound("Photo not found".to_string()))?;
 
-    let tram_details = Photos::get_tram_details(state.db.clone(), photo)
+    let tram_details = Photos::get_train_details(state.db.clone(), photo)
         .await
         .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
 
     state
         .db
-        .tram_photo_details
+        .train_photo_details
         .update(tram_details.id, &update)
         .await
         .map_err(|err| ApiError::GenericServerError(err.to_string()))?;

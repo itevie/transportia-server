@@ -1,6 +1,6 @@
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetailsFilledOut;
 use crate::db::resource::photo::model_bus_photo_details_def::ModelBusPhotoDetailsFilledOut;
-use crate::db::resource::photo::tram_photo_details_def::TramPhotoDetailsFilledOut;
+use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetailsFilledOut;
 use crate::db::resource::user::def::User;
 use serde::{Deserialize, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
@@ -121,7 +121,7 @@ pub struct PhotoUpdate {
 #[serde(tag = "type")]
 pub enum PhotoDetails {
     Bus(BusPhotoDetailsFilledOut),
-    Tram(TramPhotoDetailsFilledOut),
+    Tram(TrainPhotoDetailsFilledOut),
     ModelBus(ModelBusPhotoDetailsFilledOut),
 }
 

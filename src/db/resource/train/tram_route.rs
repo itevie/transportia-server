@@ -1,4 +1,4 @@
-use crate::db::resource::tram::tram_route_def::TramRoute;
+use crate::db::resource::train::tram_route_def::TramRoute;
 use sqlx::PgPool;
 
 pub static SQL_TRAM_ROUTE: &str = r#"

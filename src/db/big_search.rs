@@ -52,22 +52,28 @@ pub async fn big_search(db: Arc<Database>, query: String) -> Result<BigSearchRes
         })
         .await?;
 
-    let vehicle_types = db.vehicle_types.search(&VehicleTypeQuery {
-        search: Some(query.clone()),
-        operator_id: None,
-        double_decker: None,
-        coach: None,
-        electric: None,
-        page_length: None,
-        offset: None,
-    }).await?;
+    let vehicle_types = db
+        .vehicle_types
+        .search(&VehicleTypeQuery {
+            search: Some(query.clone()),
+            operator_id: None,
+            double_decker: None,
+            coach: None,
+            electric: None,
+            page_length: None,
+            offset: None,
+        })
+        .await?;
 
-    let liveries = db.liveries.search(&LiveryQuery {
-        search: Some(query.clone()),
-        operator_id: None,
-        page_length: None,
-        offset: None,
-    }).await?;
+    let liveries = db
+        .liveries
+        .search(&LiveryQuery {
+            search: Some(query.clone()),
+            operator_id: None,
+            page_length: None,
+            offset: None,
+        })
+        .await?;
 
     Ok(BigSearchResult {
         users,

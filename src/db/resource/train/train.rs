@@ -9,8 +9,8 @@ use crate::db::Database;
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
-use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
 use crate::db::resource::train::train_def::{Train, TrainFilledOut};
+use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
 
 pub static SQL_TRAIN: &str = r#"
 CREATE TABLE IF NOT EXISTS trains (
@@ -81,9 +81,9 @@ impl Trains {
             WHERE operator_id = $1
             "#,
         )
-            .bind(id)
-            .fetch_all(&self.pool)
-            .await
+        .bind(id)
+        .fetch_all(&self.pool)
+        .await
     }
 
     pub async fn search(&self, query: &TrainQuery) -> sqlx::Result<Vec<Train>> {
@@ -159,15 +159,16 @@ impl Trains {
             builder.push(")");
         }
 
-        builder
-            .push(" LIMIT ")
-            .push_bind(page_length);
+        builder.push(" LIMIT ").push_bind(page_length);
 
         if let Some(offset) = query.offset {
             builder.push(" OFFSET ").push_bind(offset.max(0));
         }
 
-        builder.build_query_as::<Train>().fetch_all(&self.pool).await
+        builder
+            .build_query_as::<Train>()
+            .fetch_all(&self.pool)
+            .await
     }
 
     pub async fn create(&self, tram: &Train) -> sqlx::Result<i64> {
@@ -198,28 +199,19 @@ impl Trains {
         .bind(tram.withdrawn)
         .bind(&tram.name)
         .bind(&tram.branding)
-            .bind(&tram.status)
-            .bind(&tram.train_type)
-            .bind(&tram.notes)
+        .bind(&tram.status)
+        .bind(&tram.train_type)
+        .bind(&tram.notes)
         .fetch_one(&self.pool)
         .await
     }
 
-    pub async fn create_many(
-        &self,
-        trains: Vec<Train>,
-    ) -> sqlx::Result<Vec<Train>> {
+    pub async fn create_many(&self, trains: Vec<Train>) -> sqlx::Result<Vec<Train>> {
         let mut seen = HashSet::new();
 
         let trams: Vec<Train> = trains
             .into_iter()
-            .filter(|tram| {
-                seen.insert((
-                    tram.fleet.clone(),
-                    tram.operator_id,
-                    tram.class_id,
-                ))
-            })
+            .filter(|tram| seen.insert((tram.fleet.clone(), tram.operator_id, tram.class_id)))
             .collect();
 
         if trams.is_empty() {
@@ -256,7 +248,6 @@ impl Trains {
                 .push_bind(&tram.status)
                 .push_bind(&tram.train_type)
                 .push_bind(tram.notes);
-
         });
 
         query.push(
@@ -275,10 +266,7 @@ impl Trains {
         "#,
         );
 
-        query
-            .build_query_as::<Train>()
-            .fetch_all(&self.pool)
-            .await
+        query.build_query_as::<Train>().fetch_all(&self.pool).await
     }
 
     pub async fn get_all(&self) -> sqlx::Result<Vec<Train>> {
@@ -288,8 +276,8 @@ impl Trains {
         FROM trains
         "#,
         )
-            .fetch_all(&self.pool)
-            .await
+        .fetch_all(&self.pool)
+        .await
     }
 
     pub async fn upsert(&self, tram: &Train) -> sqlx::Result<i64> {
@@ -322,19 +310,19 @@ impl Trains {
         RETURNING id
         "#,
         )
-            .bind(tram.operator_id)
-            .bind(&tram.fleet)
-            .bind(tram.livery_id)
-            .bind(tram.class_id)
-            .bind(&tram.garage)
-            .bind(tram.withdrawn)
-            .bind(&tram.name)
-            .bind(&tram.branding)
-            .bind(tram.status)
-            .bind(tram.train_type)
-            .bind(&tram.notes)
-            .fetch_one(&self.pool)
-            .await
+        .bind(tram.operator_id)
+        .bind(&tram.fleet)
+        .bind(tram.livery_id)
+        .bind(tram.class_id)
+        .bind(&tram.garage)
+        .bind(tram.withdrawn)
+        .bind(&tram.name)
+        .bind(&tram.branding)
+        .bind(tram.status)
+        .bind(tram.train_type)
+        .bind(&tram.notes)
+        .fetch_one(&self.pool)
+        .await
     }
 
     pub async fn update(&self, tram: &Train) -> sqlx::Result<()> {
@@ -364,9 +352,9 @@ impl Trains {
         .bind(tram.withdrawn)
         .bind(&tram.name)
         .bind(&tram.branding)
-            .bind(&tram.status)
-            .bind(&tram.notes)
-            .bind(tram.train_type)
+        .bind(&tram.status)
+        .bind(&tram.notes)
+        .bind(tram.train_type)
         .bind(tram.id)
         .execute(&self.pool)
         .await?;

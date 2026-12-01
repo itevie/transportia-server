@@ -1,13 +1,13 @@
 use crate::db::Database;
-use std::sync::Arc;
 use crate::fetchers::train_database::load_train_database;
+use std::sync::Arc;
 
 pub mod bustimes;
 pub mod model_manufacturers;
-mod transxchange;
-mod train_database;
-pub mod util;
 mod models;
+mod train_database;
+mod transxchange;
+pub mod util;
 
 pub fn run_all_in_background(db: Arc<Database>) {
     tokio::spawn(async move {

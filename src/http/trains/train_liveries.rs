@@ -10,7 +10,9 @@ use crate::db::resource::train::train_livery_def::TrainLivery;
 use crate::db::util::search_pro_max::SearchQuery;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
-use crate::extractors::ratelimit::{CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit};
+use crate::extractors::ratelimit::{
+    CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit,
+};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 
@@ -18,7 +20,6 @@ use crate::http::errors::ApiError;
 pub struct TramLiverySearchQuery {
     pub query: Option<String>,
 }
-
 
 #[utoipa::path(
     get,
@@ -94,4 +95,3 @@ pub async fn get_tram_livery(
 
     Ok(Json(livery))
 }
-

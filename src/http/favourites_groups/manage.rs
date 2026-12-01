@@ -1,6 +1,8 @@
 use crate::auth::quick::check_favourites_group;
+use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::favourite::favourite_group_def::FavouritesGroup;
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -9,8 +11,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use utoipa::ToSchema;
-use crate::db::resource::favourite::favourite_def::FavouriteType;
-use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 
 #[derive(Deserialize, ToSchema)]
 pub struct FavouriteGroupCreate {

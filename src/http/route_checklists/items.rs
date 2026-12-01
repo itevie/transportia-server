@@ -1,6 +1,7 @@
 use crate::auth::quick::check_route_checklist;
 use crate::db::resource::checklist::checklist_def::ChecklistType;
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit, UpdateRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::validation::checklists::check_checklist_obj;
@@ -10,7 +11,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit, UpdateRatelimit};
 
 #[utoipa::path(
     post,
@@ -147,12 +147,9 @@ pub async fn create_route_checklist_item_from_operators(
         ChecklistType::Tram => state
             .db
             .trains
-            .get_by_operator_id(
-                operator_id.parse()
-                    .map_err(|e| ApiError::ValidationError(
-                        format!("Failed to parse {} into a int", e)
-                    ))?
-            )
+            .get_by_operator_id(operator_id.parse().map_err(|e| {
+                ApiError::ValidationError(format!("Failed to parse {} into a int", e))
+            })?)
             .await
             .map_err(|_e| {
                 ApiError::GenericServerError("Failed to fetch trains for operator".to_string())
@@ -259,12 +256,9 @@ pub async fn create_route_checklist_items_from_operators_bulk(
             ChecklistType::Tram => state
                 .db
                 .trains
-                .get_by_operator_id(
-                    operator_id.parse()
-                        .map_err(|e| ApiError::ValidationError(
-                            format!("Failed to parse {} into a int", e)
-                        ))?
-                )
+                .get_by_operator_id(operator_id.parse().map_err(|e| {
+                    ApiError::ValidationError(format!("Failed to parse {} into a int", e))
+                })?)
                 .await
                 .map_err(|_e| {
                     ApiError::GenericServerError("Failed to fetch trains for operator".to_string())
@@ -355,12 +349,9 @@ pub async fn count_lines_from_operators_bulk(
             ChecklistType::Tram => state
                 .db
                 .trains
-                .get_by_operator_id(
-                    operator_id.parse()
-                        .map_err(|e| ApiError::ValidationError(
-                            format!("Failed to parse {} into a int", e)
-                        ))?
-                )
+                .get_by_operator_id(operator_id.parse().map_err(|e| {
+                    ApiError::ValidationError(format!("Failed to parse {} into a int", e))
+                })?)
                 .await
                 .map_err(|_e| {
                     ApiError::GenericServerError("Failed to fetch trains for operator".to_string())

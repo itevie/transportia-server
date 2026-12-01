@@ -2,8 +2,10 @@ use crate::auth::quick::is_trusted_user;
 use crate::db;
 use crate::db::resource::bustimes::vehicle::{BtVehicleQuery, BtVehicles};
 use crate::db::resource::bustimes::vehicle_def::BtVehicleFilleOut;
+use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
+use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -12,8 +14,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
-use crate::db::util::pagination::PaginatedResponse;
-use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit};
 
 #[utoipa::path(
     get,
@@ -39,18 +39,10 @@ pub async fn search_vehicles(
     _ratelimit: RateLimit<SearchRatelimit>,
     OptionalAuthUser(user): OptionalAuthUser,
 ) -> Result<Json<PaginatedResponse<BtVehicleFilleOut>>, ApiError> {
-    let listings = state
-        .db
-        .vehicles
-        .search(&query)
-        .await?;
+    let listings = state.db.vehicles.search(&query).await?;
 
-    let filled_out = BtVehicles::fill_out(
-        state.db.clone(),
-        listings.items,
-        user.map(|x| x.user_id),
-    )
-        .await?;
+    let filled_out =
+        BtVehicles::fill_out(state.db.clone(), listings.items, user.map(|x| x.user_id)).await?;
 
     let response = PaginatedResponse {
         current_page: listings.current_page,

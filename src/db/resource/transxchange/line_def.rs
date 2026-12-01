@@ -1,7 +1,7 @@
+use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, Default, FromRow)]
 pub struct TxLine {

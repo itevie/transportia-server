@@ -1,7 +1,7 @@
+use crate::db::resource::favourite::favourite_def::FavouriteType;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
-use crate::db::resource::favourite::favourite_def::FavouriteType;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
 pub struct FavouritesGroup {

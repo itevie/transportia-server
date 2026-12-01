@@ -1,8 +1,8 @@
-use std::path::Path;
-use std::sync::Arc;
 use crate::db::Database;
 use crate::fetchers::transxchange;
 use crate::fetchers::transxchange::transxchange_parser::parse_transxchange;
+use std::path::Path;
+use std::sync::Arc;
 
 pub async fn fetch_transxchange(db: Arc<Database>) {
     if Path::new("./tx/should_update").exists() {
@@ -10,32 +10,29 @@ pub async fn fetch_transxchange(db: Arc<Database>) {
 
         let mut parsed_results = Vec::new();
 
-        match transxchange::transxchange::for_each_xml(
-            Path::new("./tx/bodds.zip"),
-            |name, xml| {
-                println!("Processing: {name}");
+        match transxchange::transxchange::for_each_xml(Path::new("./tx/bodds.zip"), |name, xml| {
+            println!("Processing: {name}");
 
-                match parse_transxchange(&xml) {
-                    Ok(ok) => {
-                        println!(
-                            "Found {} ({}) running {} lines {} trips {} services",
-                            ok.0.short_name,
-                            ok.0.id,
-                            ok.1.len(),
-                            ok.2.len(),
-                            ok.3.len()
-                        );
+            match parse_transxchange(&xml) {
+                Ok(ok) => {
+                    println!(
+                        "Found {} ({}) running {} lines {} trips {} services",
+                        ok.0.short_name,
+                        ok.0.id,
+                        ok.1.len(),
+                        ok.2.len(),
+                        ok.3.len()
+                    );
 
-                        parsed_results.push(ok);
-                    }
-                    Err(err) => {
-                        eprintln!("{:#?}", err);
-                    }
+                    parsed_results.push(ok);
                 }
+                Err(err) => {
+                    eprintln!("{:#?}", err);
+                }
+            }
 
-                Ok(())
-            },
-        ) {
+            Ok(())
+        }) {
             Ok(ok) => ok,
             Err(err) => {
                 eprintln!("{:#?}", err);

@@ -1,13 +1,8 @@
-
 use std::time::Duration;
 
 use axum::{
     Json,
-    http::{
-        HeaderValue,
-        StatusCode,
-        header::RETRY_AFTER,
-    },
+    http::{HeaderValue, StatusCode, header::RETRY_AFTER},
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
@@ -25,9 +20,7 @@ struct RateLimitErrorResponse {
 
 impl IntoResponse for RateLimitRejection {
     fn into_response(self) -> Response {
-        let retry_after = self.retry_after
-            .as_secs()
-            .max(1);
+        let retry_after = self.retry_after.as_secs().max(1);
 
         let body = RateLimitErrorResponse {
             error: "RATE_LIMIT_EXCEEDED",
@@ -35,15 +28,11 @@ impl IntoResponse for RateLimitRejection {
             retry_after,
         };
 
-        let mut response = (
-            StatusCode::TOO_MANY_REQUESTS,
-            Json(body),
-        ).into_response();
+        let mut response = (StatusCode::TOO_MANY_REQUESTS, Json(body)).into_response();
 
-        response.headers_mut().insert(
-            RETRY_AFTER,
-            HeaderValue::from(retry_after),
-        );
+        response
+            .headers_mut()
+            .insert(RETRY_AFTER, HeaderValue::from(retry_after));
 
         response
     }

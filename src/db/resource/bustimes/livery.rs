@@ -1,9 +1,9 @@
-use serde::{Deserialize, Serialize};
 use crate::db::resource::bustimes::livery_def::BtLivery;
+use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
+use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
-use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_BT_LIVERY: &str = r#"
 CREATE TABLE IF NOT EXISTS bt_liveries (
@@ -27,7 +27,7 @@ pub struct LiveryQuery {
     pub search: Option<String>,
 
     pub operator_id: Option<String>,
-    
+
     pub page_length: Option<i64>,
     pub offset: Option<i64>,
 }
@@ -58,7 +58,7 @@ impl BtLiveries {
             r#"
                 FROM bt_liveries
                 WHERE TRUE
-            "#
+            "#,
         );
 
         let operator_id = query.operator_id.clone();

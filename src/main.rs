@@ -10,16 +10,16 @@ mod validation;
 use crate::bods::datafeed::BodsSiriVmClient;
 use crate::db::create_missing_comment_threads;
 use crate::db::resource::train::tram_announcement_audio::TramAnnouncementAudios;
+use crate::extractors::ratelimit::RateLimitState;
 use crate::http::{ApiDoc, HttpState};
 use axum::extract::DefaultBodyLimit;
-use axum::http::{header, Method};
+use axum::http::{Method, header};
 use std::sync::Arc;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
 use utoipa::OpenApi;
-use crate::extractors::ratelimit::RateLimitState;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -90,8 +90,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .url("/api-doc/openapi.json", ApiDoc::openapi()),
         )
         .fallback_service(
-            ServeDir::new("client/web")
-                .not_found_service(ServeFile::new("client/web/index.html")),
+            ServeDir::new("client/web").not_found_service(ServeFile::new("client/web/index.html")),
         )
         .layer(cors)
         .layer(DefaultBodyLimit::max(25 * 1024 * 1024))
@@ -106,12 +105,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
 
     println!("Server running on http://localhost:{}", port);
-    
+
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
-        .await?;
+    .await?;
 
     Ok(())
 }

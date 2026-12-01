@@ -1,9 +1,9 @@
 use crate::db::resource::bustimes::vehicle_def::BtVehicleFilleOut;
+use crate::db::resource::train::train_def::TrainFilledOut;
 use crate::db::resource::transxchange::line_def::TxLine;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
-use crate::db::resource::train::train_def::TrainFilledOut;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
 pub struct ChecklistItem {

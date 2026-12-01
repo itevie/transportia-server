@@ -1,4 +1,3 @@
-
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
@@ -11,8 +10,7 @@ use crate::db::resource::train::tram_stop_def::TramStop;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{
-    CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit,
-    UpdateRatelimit,
+    CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit,
 };
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
@@ -297,7 +295,6 @@ pub async fn delete_tram_stop(
 
     Ok(StatusCode::NO_CONTENT.into_response())
 }
-
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 pub struct TramStopBulkUpload {

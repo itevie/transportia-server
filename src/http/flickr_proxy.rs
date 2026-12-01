@@ -1,11 +1,11 @@
-use axum::extract::{Query, State};
+use crate::http::HttpState;
+use crate::http::errors::ApiError;
 use axum::Json;
+use axum::extract::{Query, State};
 use reqwest::StatusCode;
 use serde::Deserialize;
 use serde_json::Value;
 use utoipa::{IntoParams, ToSchema};
-use crate::http::errors::ApiError;
-use crate::http::HttpState;
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct FlickrQuery {

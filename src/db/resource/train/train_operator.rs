@@ -42,8 +42,8 @@ impl TramOperators {
             FROM train_operators
             "#,
         )
-            .fetch_all(&self.pool)
-            .await
+        .fetch_all(&self.pool)
+        .await
     }
 
     pub async fn search(&self, query: &str) -> sqlx::Result<Vec<TrainOperator>> {

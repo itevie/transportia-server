@@ -1,4 +1,3 @@
-
 use std::{
     collections::HashMap,
     sync::{
@@ -69,12 +68,10 @@ impl RateLimitState {
         let config = bucket.config();
         let now = Instant::now();
 
-        let key = RateLimitKey {
-            bucket,
-            identity,
-        };
+        let key = RateLimitKey { bucket, identity };
 
-        let mut entries = self.entries
+        let mut entries = self
+            .entries
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
 
@@ -90,7 +87,8 @@ impl RateLimitState {
         }
         // Reject requests that would exceed the limit.
         if cost > config.max_requests.saturating_sub(entry.requests) {
-            let retry_after = config.window
+            let retry_after = config
+                .window
                 .saturating_sub(now.duration_since(entry.started_at));
 
             return Err(RateLimitResult {
@@ -103,10 +101,10 @@ impl RateLimitState {
 
         let result = RateLimitResult {
             remaining: config.max_requests - entry.requests,
-            retry_after: config.window
+            retry_after: config
+                .window
                 .saturating_sub(now.duration_since(entry.started_at)),
         };
-
 
         // Periodically remove expired entries.
         if self.checks.fetch_add(1, Ordering::Relaxed) % 1024 == 0 {

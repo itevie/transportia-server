@@ -41,10 +41,7 @@ impl<'q> sqlx::Encode<'q, sqlx::Postgres> for FavouriteType {
         &self,
         buf: &mut sqlx::postgres::PgArgumentBuffer,
     ) -> Result<sqlx::encode::IsNull, sqlx::error::BoxDynError> {
-        <i32 as sqlx::Encode<'q, sqlx::Postgres>>::encode_by_ref(
-            &(*self as i32),
-            buf,
-        )
+        <i32 as sqlx::Encode<'q, sqlx::Postgres>>::encode_by_ref(&(*self as i32), buf)
     }
 }
 

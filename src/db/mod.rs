@@ -1,9 +1,9 @@
 pub mod big_search;
 mod bustimes;
+mod macro_pro_max;
 pub mod macros;
 pub mod resource;
 pub mod util;
-mod macro_pro_max;
 
 use std::sync::Arc;
 
@@ -30,21 +30,21 @@ use crate::db::resource::photo::model_bus_photo_details::{
 };
 use crate::db::resource::photo::photo::{Photos, SQL_PHOTOS};
 use crate::db::resource::photo::train_photo_details::{
-    TrainPhotoDetailsManager, SQL_TRAIN_PHOTO_DETAILS,
+    SQL_TRAIN_PHOTO_DETAILS, TrainPhotoDetailsManager,
 };
 use crate::db::resource::star_rating::star_rating::{PhotoRatings, SQL_PHOTO_RATING};
-use crate::db::resource::train::train::{Trains, SQL_TRAIN};
+use crate::db::resource::train::train::{SQL_TRAIN, Trains};
+use crate::db::resource::train::train_class::{SQL_TRAIN_CLASS, TrainClasses};
+use crate::db::resource::train::train_livery::{SQL_TRAIN_LIVERY, TramLiveries};
+use crate::db::resource::train::train_operator::{SQL_TRAIN_OPERATOR, TramOperators};
 use crate::db::resource::train::tram_announcement_audio::{
-    TramAnnouncementAudios, SQL_TRAM_ANNOUNCEMENT_AUDIO,
+    SQL_TRAM_ANNOUNCEMENT_AUDIO, TramAnnouncementAudios,
 };
-use crate::db::resource::train::train_livery::{TramLiveries, SQL_TRAIN_LIVERY};
-use crate::db::resource::train::train_operator::{TramOperators, SQL_TRAIN_OPERATOR};
 use crate::db::resource::train::tram_route::SQL_TRAM_ROUTE;
-use crate::db::resource::train::tram_stop::{TramStops, SQL_TRAM_STOP};
-use crate::db::resource::train::train_class::{TrainClasses, SQL_TRAIN_CLASS};
-use crate::db::resource::transxchange::line::{TxLines, SQL_TX_LINE};
-use crate::db::resource::transxchange::operator::{TxOperators, SQL_TX_OPERATOR};
-use crate::db::resource::user::{Users, SQL_USER};
+use crate::db::resource::train::tram_stop::{SQL_TRAM_STOP, TramStops};
+use crate::db::resource::transxchange::line::{SQL_TX_LINE, TxLines};
+use crate::db::resource::transxchange::operator::{SQL_TX_OPERATOR, TxOperators};
+use crate::db::resource::user::{SQL_USER, Users};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 

@@ -1,11 +1,11 @@
 use crate::db::resource::photo::photo::Photos;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetailsUpdate;
+use crate::extractors::ratelimit::{RateLimit, UpdateRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use crate::extractors::ratelimit::{RateLimit, UpdateRatelimit};
 
 #[utoipa::path(
     patch,

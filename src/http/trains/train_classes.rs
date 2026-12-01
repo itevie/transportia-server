@@ -9,7 +9,9 @@ use crate::auth::quick::{is_admin, is_trusted_user};
 use crate::db::resource::train::train_class_def::TrainClassDef;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
-use crate::extractors::ratelimit::{CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit};
+use crate::extractors::ratelimit::{
+    CreateRatelimit, DeleteRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit,
+};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 
@@ -92,4 +94,3 @@ pub async fn get_train_type(
 
     Ok(Json(tram_type))
 }
-

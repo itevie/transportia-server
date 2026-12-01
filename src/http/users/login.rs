@@ -1,3 +1,4 @@
+use crate::extractors::ratelimit::{AuthenticationRatelimit, QueryRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::util;
@@ -7,7 +8,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use utoipa::ToSchema;
-use crate::extractors::ratelimit::{AuthenticationRatelimit, QueryRatelimit, RateLimit};
 
 #[derive(Deserialize, ToSchema)]
 pub struct LoginBody {

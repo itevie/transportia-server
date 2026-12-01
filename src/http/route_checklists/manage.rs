@@ -1,6 +1,7 @@
 use crate::auth::quick::check_route_checklist;
 use crate::db::resource::checklist::checklist_def::{Checklist, ChecklistType};
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -9,7 +10,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use utoipa::ToSchema;
-use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit};
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct RouteChecklistCreate {
@@ -116,7 +116,6 @@ pub async fn delete_route_checklist(
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 
-
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct RouteChecklistUpdate {
     pub title: String,
@@ -167,8 +166,7 @@ pub async fn update_route_checklist(
     Path(id): Path<i64>,
     Json(data): Json<RouteChecklistUpdate>,
 ) -> Result<Response, ApiError> {
-    let mut checklist =
-        check_route_checklist(state.db.clone(), id, user_id).await?;
+    let mut checklist = check_route_checklist(state.db.clone(), id, user_id).await?;
 
     checklist.title = data.title;
     checklist.description = data.description;

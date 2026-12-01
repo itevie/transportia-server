@@ -1,7 +1,4 @@
-
-use sqlx::{
-    Encode, Postgres, QueryBuilder, Type,
-};
+use sqlx::{Encode, Postgres, QueryBuilder, Type};
 
 #[derive(Debug, Copy, Clone)]
 pub enum PgQueryType {
@@ -11,9 +8,7 @@ pub enum PgQueryType {
     Raw,
 }
 
-type EqBinder = Box<
-    dyn for<'q> Fn(&mut QueryBuilder<Postgres>) + Send + Sync
->;
+type EqBinder = Box<dyn for<'q> Fn(&mut QueryBuilder<Postgres>) + Send + Sync>;
 
 pub struct ExistsB<'a> {
     pub sql: &'a str,
@@ -46,7 +41,6 @@ pub struct SearchQuery<'a> {
     pub normalized_columns: Vec<&'a str>,
     pub normalized_exists: Vec<NormalizedExists<'a>>,
     // pub normalized_exists_b: Vec<NormalizedExistsB<'a>>,
-
     pub order: &'a str,
     pub limit: i64,
     pub offset: Option<i64>,
@@ -91,38 +85,35 @@ impl<'a> SearchQuery<'a> {
         }
     }
 
-    pub fn distinct(
-        mut self,
-        column: &'a str,
-        allowed: &'a [(&'a str, &'a str)],
-    ) -> Self {
+    pub fn distinct(mut self, column: &'a str, allowed: &'a [(&'a str, &'a str)]) -> Self {
         self.distinct = Some((column, allowed));
         self
     }
 
-    pub fn ilike(
-        mut self,
-        column: &'a str,
-        value: Option<&'a str>,
-    ) -> Self {
+    pub fn ilike(mut self, column: &'a str, value: Option<&'a str>) -> Self {
         self.ilike.push((column, value));
         self
     }
 
-    pub fn vector_search<T>(mut self, column: &'a str, t: PgQueryType, mode: &'a str, value: Option<T>) -> Self
+    pub fn vector_search<T>(
+        mut self,
+        column: &'a str,
+        t: PgQueryType,
+        mode: &'a str,
+        value: Option<T>,
+    ) -> Self
     where
-        T: for<'q> Encode<'q, Postgres>
-        + Type<Postgres>
-        + Clone
-        + Send
-        + Sync
-        + 'static {
+        T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
+    {
         if let Some(value) = value {
-            self.vector_search = Some(
-                (column, t, mode, Box::new(move |builder| {
+            self.vector_search = Some((
+                column,
+                t,
+                mode,
+                Box::new(move |builder| {
                     builder.push_bind(value.clone());
-                }))
-            )
+                }),
+            ))
         }
 
         self
@@ -134,10 +125,7 @@ impl<'a> SearchQuery<'a> {
         columns: impl IntoIterator<Item = &'a str>,
     ) -> Self {
         if let Some(value) = value {
-            self.ilike_or.push((
-                value,
-                columns.into_iter().collect(),
-            ));
+            self.ilike_or.push((value, columns.into_iter().collect()));
         }
 
         self
@@ -155,28 +143,16 @@ impl<'a> SearchQuery<'a> {
         let columns: Vec<&'a str> = columns.into_iter().collect();
 
         for value in values.into_iter().flatten() {
-            self.ilike_or.push((
-                value,
-                columns.clone(),
-            ));
+            self.ilike_or.push((value, columns.clone()));
         }
 
         self
     }
 
     // Values need to be cloned to be accepted
-    pub fn eq<T>(
-        mut self,
-        column: &'a str,
-        value: Option<T>,
-    ) -> Self
+    pub fn eq<T>(mut self, column: &'a str, value: Option<T>) -> Self
     where
-        T: for<'q> Encode<'q, Postgres>
-        + Type<Postgres>
-        + Clone
-        + Send
-        + Sync
-        + 'static,
+        T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
     {
         if let Some(value) = value {
             self.eq.push((
@@ -190,18 +166,9 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
-    pub fn eq_or<T>(
-        mut self,
-        value: Option<T>,
-        columns: &'a [&'a str],
-    ) -> Self
+    pub fn eq_or<T>(mut self, value: Option<T>, columns: &'a [&'a str]) -> Self
     where
-        T: for<'q> Encode<'q, Postgres>
-        + Type<Postgres>
-        + Clone
-        + Send
-        + Sync
-        + 'static,
+        T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
     {
         if let Some(value) = value {
             self.eq_or.push(
@@ -229,11 +196,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
-    pub fn exists(
-        mut self,
-        value: Option<bool>,
-        sql: &'a str,
-    ) -> Self {
+    pub fn exists(mut self, value: Option<bool>, sql: &'a str) -> Self {
         self.exists.push((value, sql));
         self
     }
@@ -342,9 +305,7 @@ pub fn search_query(
                 .find(|(name, _)| *name == unique)
                 .map(|(_, column)| *column)
                 .ok_or_else(|| {
-                    sqlx::Error::Protocol(
-                        format!("Invalid DISTINCT ON column: {unique}")
-                    )
+                    sqlx::Error::Protocol(format!("Invalid DISTINCT ON column: {unique}"))
                 })?,
         )
     } else {
@@ -354,15 +315,10 @@ pub fn search_query(
     builder.push("SELECT ");
 
     if let Some(column) = distinct_column {
-        builder
-            .push("DISTINCT ON (")
-            .push(column)
-            .push(") ");
+        builder.push("DISTINCT ON (").push(column).push(") ");
     }
 
-    builder
-        .push(query.select)
-        .push(query.from);
+    builder.push(query.select).push(query.from);
 
     // if query.where_true {
     //     builder.push(" WHERE TRUE ");
@@ -431,19 +387,12 @@ pub fn search_query(
         builder
             .push(" AND ")
             .push(*column)
-            .push(if *value {
-                " IS NOT NULL"
-            } else {
-                " IS NULL"
-            });
+            .push(if *value { " IS NOT NULL" } else { " IS NULL" });
     }
 
     // Equality filters.
     for (column, bind) in &query.eq {
-        builder
-            .push(" AND ")
-            .push(*column)
-            .push(" = ");
+        builder.push(" AND ").push(*column).push(" = ");
 
         bind(builder);
     }
@@ -461,9 +410,7 @@ pub fn search_query(
                 builder.push(" OR ");
             }
 
-            builder
-                .push(*column)
-                .push(" = ");
+            builder.push(*column).push(" = ");
 
             bind(builder);
         }
@@ -487,9 +434,7 @@ pub fn search_query(
 
     // Parameterised EXISTS filters.
     for exists in &query.exists_b {
-        builder
-            .push(" AND EXISTS (")
-            .push(exists.sql);
+        builder.push(" AND EXISTS (").push(exists.sql);
 
         (exists.push_condition)(builder);
 
@@ -498,20 +443,12 @@ pub fn search_query(
 
     // Regular multi-column search.
     if let Some(search) = query.search {
-        push_search_columns(
-            builder,
-            search,
-            &query.search_columns,
-        );
+        push_search_columns(builder, search, &query.search_columns);
     }
 
     // Normalized multi-column search.
     if let Some(search) = query.normalized_search {
-        push_search_columns(
-            builder,
-            search,
-            &query.normalized_columns,
-        );
+        push_search_columns(builder, search, &query.normalized_columns);
 
         // Search related tables through correlated EXISTS.
         for exists in &query.normalized_exists {
@@ -526,11 +463,7 @@ pub fn search_query(
                 .push(exists.condition)
                 .push(" AND (");
 
-            push_search_conditions(
-                builder,
-                search,
-                &exists.columns,
-            );
+            push_search_conditions(builder, search, &exists.columns);
 
             builder.push("))");
         }
@@ -560,7 +493,6 @@ pub fn search_query(
         // }
     }
 
-
     // ORDER BY.
     if distinct_column.is_some() || !query.order.is_empty() {
         builder.push(" ORDER BY ");
@@ -578,25 +510,17 @@ pub fn search_query(
         }
     }
 
-    builder
-        .push(" LIMIT ")
-        .push_bind(query.limit);
+    builder.push(" LIMIT ").push_bind(query.limit);
 
     if let Some(offset) = query.offset {
-        builder
-            .push(" OFFSET ")
-            .push_bind(offset);
+        builder.push(" OFFSET ").push_bind(offset);
     }
 
     Ok(())
 }
 
 /// Adds a parenthesized OR search across multiple columns.
-fn push_search_columns(
-    builder: &mut QueryBuilder<Postgres>,
-    search: &str,
-    columns: &[&str],
-) {
+fn push_search_columns(builder: &mut QueryBuilder<Postgres>, search: &str, columns: &[&str]) {
     if columns.is_empty() {
         return;
     }
@@ -609,11 +533,7 @@ fn push_search_columns(
 }
 
 /// Adds column ILIKE conditions without surrounding parentheses.
-fn push_search_conditions(
-    builder: &mut QueryBuilder<Postgres>,
-    search: &str,
-    columns: &[&str],
-) {
+fn push_search_conditions(builder: &mut QueryBuilder<Postgres>, search: &str, columns: &[&str]) {
     for (index, column) in columns.iter().enumerate() {
         if index > 0 {
             builder.push(" OR ");

@@ -1,9 +1,9 @@
 use crate::db::resource::transxchange::line_def::{TxLine, TxLineSearchResult};
+use crate::db::util::pagination::PaginatedResponse;
+use crate::db::util::search_pro_max::{PgQueryType, SearchQuery, search_query};
 use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
-use crate::db::util::pagination::PaginatedResponse;
-use crate::db::util::search_pro_max::{search_query, PgQueryType, SearchQuery};
 
 pub static SQL_TX_LINE: &str = r#"
 CREATE TABLE IF NOT EXISTS tx_lines (
@@ -93,10 +93,10 @@ impl TxLines {
 
         let mut search = SearchQuery::new(
             "l.*, COUNT(*) OVER() AS total_count",
-                  r#"
+            r#"
                     FROM tx_lines l
                         WHERE TRUE
-            "#
+            "#,
         );
 
         let mut search = search
@@ -104,19 +104,25 @@ impl TxLines {
             .ilike("l.name", query.name.as_deref())
             .ilike("l.line_id", query.line_id.as_deref())
             .ilike("l.service_code", query.service_code.as_deref())
-            .ilike("l.outbound_description", query.outbound_description.as_deref())
-            .ilike("l.inbound_description", query.inbound_description.as_deref())
+            .ilike(
+                "l.outbound_description",
+                query.outbound_description.as_deref(),
+            )
+            .ilike(
+                "l.inbound_description",
+                query.inbound_description.as_deref(),
+            )
             .eq("l.operator_code", query.operator_code.clone())
-            .eq("l.operator_national_code", query.operator_national_code.clone())
+            .eq(
+                "l.operator_national_code",
+                query.operator_national_code.clone(),
+            )
             .ilike_or_many(
-                query.search
+                query
+                    .search
                     .as_deref()
                     .map(|x| x.split_whitespace().collect()),
-                [
-                    "l.inbound_description",
-                    "l.outbound_description",
-                    "l.name",
-                ],
+                ["l.inbound_description", "l.outbound_description", "l.name"],
             )
             .limit(page_length)
             .offset(query.offset);
@@ -138,10 +144,7 @@ impl TxLines {
         Ok(PaginatedResponse {
             current_page: query.offset.unwrap_or(0) / page_length + 1,
             total_count,
-            items: results
-                .into_iter()
-                .map(|result| result.lines)
-                .collect(),
+            items: results.into_iter().map(|result| result.lines).collect(),
         })
 
         // let mut builder = QueryBuilder::<Postgres>::new(

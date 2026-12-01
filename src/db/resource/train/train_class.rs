@@ -1,5 +1,5 @@
 use crate::db::resource::train::train_class_def::TrainClassDef;
-use sqlx::{PgPool, query_as, query_scalar, QueryBuilder, Postgres};
+use sqlx::{PgPool, Postgres, QueryBuilder, query_as, query_scalar};
 
 pub static SQL_TRAIN_CLASS: &str = r#"
 CREATE TABLE IF NOT EXISTS train_class (
@@ -104,8 +104,8 @@ impl TrainClasses {
         FROM train_class
         "#,
         )
-            .fetch_all(&self.pool)
-            .await
+        .fetch_all(&self.pool)
+        .await
     }
 
     pub async fn update(&self, class: &TrainClassDef) -> Result<(), sqlx::Error> {

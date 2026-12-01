@@ -1,11 +1,11 @@
-use std::collections::HashMap;
+use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
 use crate::fetchers::model_manufacturers::KNOWN_MANUFACTURERS;
 use axum::Json;
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use serde_json::json;
+use std::collections::HashMap;
 use utoipa::ToSchema;
-use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct MetaResponse {

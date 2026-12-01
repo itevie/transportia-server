@@ -1,11 +1,11 @@
 use crate::bods::datafeed::BodsSiriVmClient;
 use crate::db::Database;
+use crate::extractors::ratelimit::RateLimitState;
 use crate::http::users::registration;
 use axum::Router;
 use meta::meta;
 use std::sync::Arc;
 use utoipa::OpenApi;
-use crate::extractors::ratelimit::RateLimitState;
 
 mod big_search;
 mod bods;
@@ -16,6 +16,7 @@ pub mod doc;
 pub mod errors;
 pub mod favourites;
 mod favourites_groups;
+mod flickr_proxy;
 pub mod meta;
 mod model_buses;
 mod photo_ratings;
@@ -24,14 +25,13 @@ pub mod route_checklists;
 mod trains;
 pub mod transxchange;
 pub mod users;
-mod flickr_proxy;
 
 #[derive(Clone)]
 pub struct HttpState {
     pub db: Arc<Database>,
     pub s3: Arc<aws_sdk_s3::Client>,
     pub bods_client: BodsSiriVmClient,
-    pub ratelimit: RateLimitState
+    pub ratelimit: RateLimitState,
 }
 
 pub fn routes() -> Router<HttpState> {

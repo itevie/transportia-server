@@ -1,10 +1,10 @@
-use std::sync::Arc;
-use chrono::TimeDelta;
 use crate::db::Database;
 use crate::db::resource::last_fetch::last_fetch::LastFetch;
 use crate::db::resource::last_fetch::last_fetch_def::LastFetches;
 use crate::fetchers::models::{mbc, ttcdiecast};
 use crate::fetchers::util::has_passed;
+use chrono::TimeDelta;
+use std::sync::Arc;
 
 pub async fn fetch_model_bus_listings(db: Arc<Database>, last_fetches: LastFetches) {
     if has_passed(last_fetches.models_mbc, TimeDelta::days(3)).unwrap() == true {
@@ -33,7 +33,7 @@ pub async fn fetch_model_bus_listings(db: Arc<Database>, last_fetches: LastFetch
         let ttcdiecast = match ttcdiecast::scrape_products(
             "https://www.ttcdiecast.com/collections/northcord-model-buses",
         )
-            .await
+        .await
         {
             Ok(ok) => ok,
             Err(err) => {

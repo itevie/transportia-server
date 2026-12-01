@@ -1,11 +1,11 @@
 use crate::db::resource::photo::photo_def::Photo;
+use crate::db::resource::train::train_class_def::TrainClassDef;
 use crate::db::resource::train::train_livery_def::TrainLivery;
 use crate::db::resource::train::train_operator_def::TrainOperator;
-use crate::db::resource::train::train_class_def::TrainClassDef;
+use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::{IntoParams, ToSchema};
-use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
 pub struct Train {

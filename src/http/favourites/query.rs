@@ -1,5 +1,6 @@
 use crate::db::resource::favourite::favourite_def::{Favourite, FavouriteFilled, FavouriteType};
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -7,7 +8,6 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct FavouriteFetchQuery {
@@ -54,7 +54,10 @@ pub async fn get_favourites(
         .ok_or_else(|| ApiError::NotFound(format!("User with id {} not found", id)))?;
 
     if user.id != user_id && user.public_favourites == false {
-        return Err(ApiError::Unauthorized(format!("User {} does not have public favourites enabled", id)));
+        return Err(ApiError::Unauthorized(format!(
+            "User {} does not have public favourites enabled",
+            id
+        )));
     }
 
     let favourites = state
@@ -115,7 +118,9 @@ pub struct FavouriteGroupFetchQuery {
 )]
 pub async fn get_favourites_by_group(
     State(state): State<HttpState>,
-    AuthUser { user_id: sender_user_id }: AuthUser,
+    AuthUser {
+        user_id: sender_user_id,
+    }: AuthUser,
     _ratelimit: RateLimit<FavouriteRatelimit>,
     Path((user_id, group_id)): Path<(i64, i64)>,
     Query(query): Query<FavouriteGroupFetchQuery>,
@@ -128,7 +133,10 @@ pub async fn get_favourites_by_group(
         .ok_or_else(|| ApiError::NotFound(format!("User with id {} not found", user_id)))?;
 
     if user.id != sender_user_id && user.public_favourites == false {
-        return Err(ApiError::Unauthorized(format!("User {} does not have public favourites enabled", user_id)));
+        return Err(ApiError::Unauthorized(format!(
+            "User {} does not have public favourites enabled",
+            user_id
+        )));
     }
 
     let favourites = state

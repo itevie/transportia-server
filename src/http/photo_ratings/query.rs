@@ -1,10 +1,10 @@
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{RateLimit, RatingRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::http::photo_ratings::manage::PhotoRatingResponse;
 use axum::Json;
 use axum::extract::{Path, State};
-use crate::extractors::ratelimit::{RateLimit, RatingRatelimit};
 
 #[utoipa::path(
     get,

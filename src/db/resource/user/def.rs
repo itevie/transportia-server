@@ -2,10 +2,10 @@ use crate::db::util::serde::double_option;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use bitflags::bitflags;
-use sqlx::FromRow;
 use crate::define_update;
 use crate::validation::fields::FieldValidationType;
+use bitflags::bitflags;
+use sqlx::FromRow;
 
 bitflags! {
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,7 +31,7 @@ pub struct User {
     pub profile_picture: Option<String>,
 
     pub password_hash: String,
-    
+
     pub public_favourites: bool,
     pub public_models: bool,
 
@@ -54,11 +54,10 @@ pub struct UserUpdate {
     pub username: Option<String>,
     pub public_favourites: Option<bool>,
     pub public_models: Option<bool>,
-    
+
     // Nullable
     #[serde(default, deserialize_with = "double_option")]
     pub display_name: Option<Option<String>>,
     #[serde(default, deserialize_with = "double_option")]
     pub bio: Option<Option<String>>,
 }
-

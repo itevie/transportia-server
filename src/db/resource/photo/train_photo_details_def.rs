@@ -1,7 +1,7 @@
+use crate::db::resource::train::train_class_def::TrainClassDef;
 use crate::db::resource::train::train_def::TrainFilledOut;
 use crate::db::resource::train::train_livery_def::TrainLivery;
 use crate::db::resource::train::train_operator_def::TrainOperator;
-use crate::db::resource::train::train_class_def::TrainClassDef;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;

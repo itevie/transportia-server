@@ -5,14 +5,16 @@ use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
 
 use crate::db::Database;
-use crate::db::resource::bustimes::vehicle_def::{BtVehicle, BtVehicleFilleOut, BtVehicleSearchResult};
+use crate::db::resource::bustimes::vehicle_def::{
+    BtVehicle, BtVehicleFilleOut, BtVehicleSearchResult,
+};
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::photo::photo::Photos;
 use crate::db::resource::transxchange::line_def::TxLine;
-use crate::{distinct_on, filter_bool, filter_eq, filter_ilike, filter_search, search_query};
 use crate::db::util::pagination::PaginatedResponse;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
+use crate::{distinct_on, filter_bool, filter_eq, filter_ilike, filter_search, search_query};
 
 pub static SQL_BT_VEHICLE: &str = r#"
 CREATE TABLE IF NOT EXISTS bt_vehicles (
@@ -69,7 +71,7 @@ pub struct BtVehicleQuery {
 
     pub page_length: Option<i64>,
     pub offset: Option<i64>,
-    pub unique: Option<String>
+    pub unique: Option<String>,
 }
 
 impl BtVehicles {
@@ -98,9 +100,9 @@ impl BtVehicles {
             WHERE id = $1
             "#,
         )
-            .bind(id)
-            .fetch_optional(&self.pool)
-            .await
+        .bind(id)
+        .fetch_optional(&self.pool)
+        .await
     }
 
     pub async fn get_by_national_operator_code(
@@ -120,12 +122,13 @@ impl BtVehicles {
         .await
     }
 
-    pub async fn search(&self, query: &BtVehicleQuery) -> sqlx::Result<PaginatedResponse<BtVehicle>> {
+    pub async fn search(
+        &self,
+        query: &BtVehicleQuery,
+    ) -> sqlx::Result<PaginatedResponse<BtVehicle>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
-        let allowed_unique = ALLOWED_UNIQUE_FILTERS
-            .get("vehicles")
-            .unwrap();
+        let allowed_unique = ALLOWED_UNIQUE_FILTERS.get("vehicles").unwrap();
 
         let mut search = SearchQuery::new(
             "v.*, COUNT(*) OVER() AS total_count",
@@ -149,7 +152,6 @@ impl BtVehicles {
             .ilike("v.reg", query.reg.as_deref())
             .ilike("v.previous_reg", query.previous_reg.as_deref())
             .ilike("v.name", query.name.as_deref())
-
             .eq("v.vehicle_type_id", query.vehicle_type_id)
             .eq("v.livery_id", query.livery_id)
             .eq("v.operator_id", query.operator_id.clone())
@@ -160,7 +162,6 @@ impl BtVehicles {
             .eq("v.training_vehicle", query.training_vehicle)
             .eq("v.demonstrator", query.demonstrator)
             .eq("v.open_top", query.open_top)
-
             .exists(
                 query.has_image,
                 r#"
@@ -169,7 +170,6 @@ impl BtVehicles {
             WHERE bpd.matched_vehicle_id = v.id
         "#,
             )
-
             .search(
                 query.search.as_deref(),
                 [
@@ -183,7 +183,6 @@ impl BtVehicles {
                     "o.national_code",
                 ],
             )
-
             .order("v.name ASC, v.id ASC")
             .limit(page_length)
             .offset(query.offset);
@@ -205,13 +204,9 @@ impl BtVehicles {
         Ok(PaginatedResponse {
             current_page: query.offset.unwrap_or(0) / page_length + 1,
             total_count,
-            items: results
-                .into_iter()
-                .map(|result| result.vehicle)
-                .collect(),
+            items: results.into_iter().map(|result| result.vehicle).collect(),
         })
     }
-
 
     pub async fn create(&self, vehicle: &BtVehicle) -> sqlx::Result<()> {
         sqlx::query(

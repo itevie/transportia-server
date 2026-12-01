@@ -1,7 +1,3 @@
-use std::sync::Arc;
-use serde::Deserialize;
-use sqlx::{PgPool, Postgres, QueryBuilder};
-use utoipa::{IntoParams, ToSchema};
 use crate::db::Database;
 use crate::db::resource::bustimes::vehicle::BtVehicles;
 use crate::db::resource::bustimes::vehicle_def::BtVehicle;
@@ -10,7 +6,11 @@ use crate::db::resource::checklist::checklist_item_def::{
     ChecklistItem, ChecklistItemFilledOut, ChecklistObj,
 };
 use crate::db::resource::train::train::Trains;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
+use serde::Deserialize;
+use sqlx::{PgPool, Postgres, QueryBuilder};
+use std::sync::Arc;
+use utoipa::{IntoParams, ToSchema};
 
 pub static SQL_CHECKLIST_ITEMS: &str = r#"
 CREATE TABLE IF NOT EXISTS checklist_items (
@@ -73,7 +73,11 @@ impl ChecklistItems {
         .await
     }
 
-    pub async fn search(&self, checklist_id: i64, query: &ChecklistItemSearch) -> Result<Vec<ChecklistItem>, sqlx::Error> {
+    pub async fn search(
+        &self,
+        checklist_id: i64,
+        query: &ChecklistItemSearch,
+    ) -> Result<Vec<ChecklistItem>, sqlx::Error> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
         let search = SearchQuery::new(
@@ -105,11 +109,15 @@ impl ChecklistItems {
                     "l.outbound_description",
                     "l.name",
                     "l.operator_code",
-                    "t.fleet"
+                    "t.fleet",
                 ],
             )
             .eq("ci.checklist_id", Some(checklist_id))
-            .null_check(query.completed.is_some(), "ci.completed_at", query.completed.unwrap_or(false))
+            .null_check(
+                query.completed.is_some(),
+                "ci.completed_at",
+                query.completed.unwrap_or(false),
+            )
             .order("ci.id DESC")
             .limit(page_length)
             .offset(query.offset);

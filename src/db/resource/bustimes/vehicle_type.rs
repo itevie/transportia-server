@@ -1,9 +1,9 @@
-use serde::{Deserialize, Serialize};
+use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
+use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_BT_VEHICLE_TYPE: &str = r#"
 CREATE TABLE IF NOT EXISTS bt_vehicle_types (
@@ -62,7 +62,7 @@ impl BtVehicleTypes {
             r#"
                 FROM bt_vehicle_types
                 WHERE TRUE
-            "#
+            "#,
         );
 
         let operator_id = query.operator_id.clone();

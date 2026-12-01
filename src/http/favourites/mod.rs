@@ -6,8 +6,14 @@ pub mod query;
 
 pub fn routes() -> Router<HttpState> {
     Router::new()
-        .route("/users/{user_id}/favourites", axum::routing::get(query::get_favourites))
-        .route("/users/{user_id}/favourites", axum::routing::post(manage::create_favourite))
+        .route(
+            "/users/{user_id}/favourites",
+            axum::routing::get(query::get_favourites),
+        )
+        .route(
+            "/users/{user_id}/favourites",
+            axum::routing::post(manage::create_favourite),
+        )
         .route(
             "/users/{user_id}/favourites",
             axum::routing::delete(manage::delete_favourite),

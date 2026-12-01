@@ -64,12 +64,15 @@ pub async fn search_model_bus_ownerships(
     _ratelimit: RateLimit<SearchRatelimit>,
     AuthUser { user_id }: AuthUser,
 ) -> Result<Json<Vec<ModelBusOwnershipFilledOut>>, ApiError> {
-    let user= check_user(state.db.clone(), id).await?;
-    
+    let user = check_user(state.db.clone(), id).await?;
+
     if user.id != user_id && !user.public_models {
-        return Err(ApiError::Unauthorized(format!("User {} does not have public models enabled", id)));
+        return Err(ApiError::Unauthorized(format!(
+            "User {} does not have public models enabled",
+            id
+        )));
     }
-    
+
     let mut query = query;
     query.user_id = Some(user.id);
 
@@ -83,7 +86,7 @@ pub async fn search_model_bus_ownerships(
     let filled = ModelBusOwnerships::fill_out(state.db.clone(), ownerships, Some(user_id))
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
-    
+
     println!("2");
 
     Ok(Json(filled))
@@ -122,12 +125,15 @@ pub async fn get_model_bus_ownership(
     _ratelimit: RateLimit<QueryRatelimit>,
     AuthUser { user_id }: AuthUser,
 ) -> Result<Json<ModelBusOwnershipFilledOut>, ApiError> {
-    let user= check_user(state.db.clone(), uid).await?;
+    let user = check_user(state.db.clone(), uid).await?;
 
     if user.id != user_id && !user.public_models {
-        return Err(ApiError::Unauthorized(format!("User {} does not have public models enabled", id)));
+        return Err(ApiError::Unauthorized(format!(
+            "User {} does not have public models enabled",
+            id
+        )));
     }
-    
+
     let ownership = state
         .db
         .model_bus_ownerships
@@ -255,7 +261,9 @@ pub async fn update_model_bus_ownership(
         .ok_or_else(|| ApiError::NotFound("Model bus ownership not found".to_string()))?;
 
     if ownership.user_id != user_id {
-        return Err(ApiError::Unauthorized("You do not own this model ownership".to_string()));
+        return Err(ApiError::Unauthorized(
+            "You do not own this model ownership".to_string(),
+        ));
     }
 
     if let Some(certificate_number) = body.certificate_number {
@@ -328,7 +336,9 @@ pub async fn delete_model_bus_ownership(
         .ok_or_else(|| ApiError::NotFound("Model bus ownership not found".to_string()))?;
 
     if o.user_id != user_id {
-        return Err(ApiError::Unauthorized("You do not own this model ownership".to_string()));
+        return Err(ApiError::Unauthorized(
+            "You do not own this model ownership".to_string(),
+        ));
     }
 
     state

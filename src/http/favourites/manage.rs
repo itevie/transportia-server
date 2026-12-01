@@ -1,5 +1,6 @@
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -7,7 +8,6 @@ use axum::extract::{Path, Query, State};
 use axum::http::{Response, StatusCode};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct FavouriteQuery {

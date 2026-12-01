@@ -2,12 +2,12 @@ use crate::auth::quick::check_photo;
 use crate::db::resource::photo::photo_def::{PhotoType, PhotoUpdate};
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUserResult;
+use crate::extractors::ratelimit::{DeleteRatelimit, RateLimit, UpdateRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use crate::extractors::ratelimit::{DeleteRatelimit, RateLimit, UpdateRatelimit};
 
 #[utoipa::path(
     patch,
@@ -47,7 +47,6 @@ pub async fn update_photo(
 
     Ok(StatusCode::NO_CONTENT)
 }
-
 
 #[utoipa::path(
     patch,

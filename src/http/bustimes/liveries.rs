@@ -1,12 +1,12 @@
 use crate::db;
+use crate::db::resource::bustimes::livery::LiveryQuery;
 use crate::db::resource::bustimes::livery_def::BtLivery;
+use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
-use crate::db::resource::bustimes::livery::LiveryQuery;
-use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 
 #[utoipa::path(
     get,
@@ -29,7 +29,7 @@ use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 pub async fn search_liveries(
     State(state): State<HttpState>,
     Query(query): Query<LiveryQuery>,
-    _ratelimit: RateLimit<SearchRatelimit>
+    _ratelimit: RateLimit<SearchRatelimit>,
 ) -> Result<Json<Vec<BtLivery>>, String> {
     let listings = state
         .db

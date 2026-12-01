@@ -1,9 +1,10 @@
-use std::collections::HashMap;
 use crate::db::resource::photo::photo::Photos;
 use crate::db::resource::photo::photo_def::{Photo, PhotoFilledOut, PhotoType};
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{RateLimit, SearchRatelimit, UpdateRatelimit, UploadRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
+use crate::util::exif::extract_exif;
 use crate::util::image::compress_image;
 use aws_smithy_types::byte_stream::ByteStream;
 use axum::extract::{Query, State};
@@ -11,9 +12,8 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::{Json, extract::Multipart};
 use serde::Deserialize;
+use std::collections::HashMap;
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{RateLimit, SearchRatelimit, UpdateRatelimit, UploadRatelimit};
-use crate::util::exif::extract_exif;
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct UploadDetails {
@@ -129,7 +129,6 @@ pub async fn upload_image(
 
     Ok((StatusCode::OK, Json(filled_out)).into_response())
 }
-
 
 #[utoipa::path(
     post,

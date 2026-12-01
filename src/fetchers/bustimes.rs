@@ -3,6 +3,7 @@ use crate::db::resource::bustimes::livery_def::BtLivery;
 use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
 use crate::db::resource::last_fetch::last_fetch::LastFetch;
+use crate::fetchers::util::has_passed;
 use chrono::{DateTime, TimeDelta, Utc};
 use reqwest::Client;
 use serde::de::DeserializeOwned;
@@ -10,7 +11,6 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::time::sleep;
-use crate::fetchers::util::has_passed;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct BtVehicleResponseWithId {
@@ -154,4 +154,3 @@ where
 
     Ok(results)
 }
-

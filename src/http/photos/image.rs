@@ -2,7 +2,7 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
 use axum::extract::{Path as PathExtractor, Query, State};
-use axum::http::{header, StatusCode};
+use axum::http::{StatusCode, header};
 use axum::response::Response;
 use image::imageops::FilterType;
 use image::metadata::Orientation;
@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::extractors::ratelimit::{MediaRatelimit, RateLimit};
-use crate::http::errors::ApiError;
 use crate::http::HttpState;
+use crate::http::errors::ApiError;
 use crate::util::exif::get_photo_orientation;
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
@@ -27,10 +27,7 @@ fn image_response(bytes: Vec<u8>, content_type: &'static str) -> Response {
     Response::builder()
         .status(StatusCode::OK)
         .header(header::CONTENT_TYPE, content_type)
-        .header(
-            header::CACHE_CONTROL,
-            "public, max-age=31536000, immutable",
-        )
+        .header(header::CACHE_CONTROL, "public, max-age=31536000, immutable")
         .body(bytes.into())
         .unwrap()
 }
@@ -58,8 +55,7 @@ async fn fetch_original_image(uploaded_id: &str) -> Result<Vec<u8>, ApiError> {
 }
 
 fn decode_image(bytes: &[u8]) -> Result<DynamicImage, ApiError> {
-    image::load_from_memory(bytes)
-        .map_err(|err| ApiError::GenericServerError(err.to_string()))
+    image::load_from_memory(bytes).map_err(|err| ApiError::GenericServerError(err.to_string()))
 }
 
 fn encode_image(image: DynamicImage, format: ImageFormat) -> Result<Vec<u8>, ApiError> {

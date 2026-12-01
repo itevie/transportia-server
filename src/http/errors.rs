@@ -1,6 +1,6 @@
-use std::backtrace::Backtrace;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use std::backtrace::Backtrace;
 
 #[derive(Debug)]
 pub enum ApiError {
@@ -33,7 +33,7 @@ impl From<sqlx::Error> for ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         // let backtrace = Backtrace::force_capture();
-        // 
+        //
         // println!(
         //     "{:#?}",
         //     backtrace

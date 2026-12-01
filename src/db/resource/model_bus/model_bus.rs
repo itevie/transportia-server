@@ -8,7 +8,7 @@ use crate::db::Database;
 use crate::db::resource::model_bus::model_bus_def::{ModelBus, ModelBusFilledOut};
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use crate::search_query;
 
 pub static SQL_MODEL_BUSES: &str = r#"
@@ -97,7 +97,6 @@ impl ModelBuses {
         .await
     }
 
-
     pub async fn search(&self, query: &ModelBusQuery) -> sqlx::Result<Vec<ModelBus>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
         let offset = query.offset.unwrap_or(0).max(0);
@@ -111,83 +110,78 @@ impl ModelBuses {
                 WHERE TRUE
             "#,
         )
-            // ILIKE filters
-            .ilike("mb.product_code", query.product_code.as_deref())
-            .ilike("mb.manufacturer", query.manufacturer.as_deref())
-            .ilike("mb.operator", query.operator.as_deref())
-            .ilike("mb.livery", query.livery.as_deref())
-            .ilike("mb.fleet_number", query.fleet_number.as_deref())
-            .ilike("mb.registration", query.registration.as_deref())
-            .ilike("mb.route_number", query.route_number.as_deref())
-            .ilike("mb.destination", query.destination.as_deref())
-            .ilike("mb.vehicle_type", query.vehicle_type.as_deref())
-
-            // Equality filters
-            .eq("mb.scale", query.scale)
-            .eq("mb.operator_link", query.operator_link.clone())
-            .eq("mb.livery_link", query.livery_link)
-            .eq("mb.vehicle_link", query.vehicle_link)
-            .eq("mb.route_link", query.route_link.clone())
-            .eq("mb.vehicle_type_link", query.vehicle_type_link)
-            .eq("mb.has_certificate", query.has_certificate)
-            .eq("mb.released", query.released.clone())
-
-            // Image existence
-            .exists(
-                query.has_image,
-                r#"
+        // ILIKE filters
+        .ilike("mb.product_code", query.product_code.as_deref())
+        .ilike("mb.manufacturer", query.manufacturer.as_deref())
+        .ilike("mb.operator", query.operator.as_deref())
+        .ilike("mb.livery", query.livery.as_deref())
+        .ilike("mb.fleet_number", query.fleet_number.as_deref())
+        .ilike("mb.registration", query.registration.as_deref())
+        .ilike("mb.route_number", query.route_number.as_deref())
+        .ilike("mb.destination", query.destination.as_deref())
+        .ilike("mb.vehicle_type", query.vehicle_type.as_deref())
+        // Equality filters
+        .eq("mb.scale", query.scale)
+        .eq("mb.operator_link", query.operator_link.clone())
+        .eq("mb.livery_link", query.livery_link)
+        .eq("mb.vehicle_link", query.vehicle_link)
+        .eq("mb.route_link", query.route_link.clone())
+        .eq("mb.vehicle_type_link", query.vehicle_type_link)
+        .eq("mb.has_certificate", query.has_certificate)
+        .eq("mb.released", query.released.clone())
+        // Image existence
+        .exists(
+            query.has_image,
+            r#"
                     SELECT 1
                     FROM model_bus_photo_details mbpd
                     WHERE mbpd.model_bus_link = mb.id
                 "#,
-            )
-
-            // Normalized search across model bus fields
-            .search(
-                query.search.as_deref(),
-                [
-                    "mb.product_code",
-                    "mb.manufacturer",
-                    "mb.operator",
-                    "mb.livery",
-                    "mb.fleet_number",
-                    "mb.registration",
-                    "mb.route_number",
-                    "mb.destination",
-                    "mb.vehicle_type",
-                    "v.reg",
-                    "v.fleet"
-                ],
-            )
-
-            // Search linked vehicles
-            // .normalized_exists(
-            //     "FROM bt_vehicles bv",
-            //     "bv.id = mb.vehicle_link",
-            //     [
-            //         "bv.reg",
-            //         "bv.fleet",
-            //         "bv.previous_reg",
-            //         "bv.name",
-            //         "bv.branding",
-            //         "bv.operator_id",
-            //     ],
-            // )
-            //
-            // // Search linked vehicle types
-            // .normalized_exists(
-            //     "FROM bt_vehicle_types bvt",
-            //     "bvt.id = mb.vehicle_type_link",
-            //     [
-            //         "bvt.name",
-            //         "bvt.style",
-            //         "bvt.fuel",
-            //     ],
-            // )
-
-            .order("mb.manufacturer ASC, mb.product_code ASC")
-            .limit(page_length)
-            .offset(Some(offset));
+        )
+        // Normalized search across model bus fields
+        .search(
+            query.search.as_deref(),
+            [
+                "mb.product_code",
+                "mb.manufacturer",
+                "mb.operator",
+                "mb.livery",
+                "mb.fleet_number",
+                "mb.registration",
+                "mb.route_number",
+                "mb.destination",
+                "mb.vehicle_type",
+                "v.reg",
+                "v.fleet",
+            ],
+        )
+        // Search linked vehicles
+        // .normalized_exists(
+        //     "FROM bt_vehicles bv",
+        //     "bv.id = mb.vehicle_link",
+        //     [
+        //         "bv.reg",
+        //         "bv.fleet",
+        //         "bv.previous_reg",
+        //         "bv.name",
+        //         "bv.branding",
+        //         "bv.operator_id",
+        //     ],
+        // )
+        //
+        // // Search linked vehicle types
+        // .normalized_exists(
+        //     "FROM bt_vehicle_types bvt",
+        //     "bvt.id = mb.vehicle_type_link",
+        //     [
+        //         "bvt.name",
+        //         "bvt.style",
+        //         "bvt.fuel",
+        //     ],
+        // )
+        .order("mb.manufacturer ASC, mb.product_code ASC")
+        .limit(page_length)
+        .offset(Some(offset));
 
         let mut builder = QueryBuilder::<Postgres>::new("");
 
@@ -200,7 +194,6 @@ impl ModelBuses {
             .fetch_all(&self.pool)
             .await
     }
-
 
     pub async fn create(&self, model_bus: &ModelBus) -> sqlx::Result<i64> {
         sqlx::query_scalar::<_, i64>(

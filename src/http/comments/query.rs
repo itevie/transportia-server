@@ -2,6 +2,7 @@ use crate::db::resource::comment::comment::Comments;
 use crate::db::resource::comment::comment_def::{Comment, CommentFilledOut};
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
+use crate::extractors::ratelimit::{CommentRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::{
@@ -12,7 +13,6 @@ use axum::{
 use chrono::Utc;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{CommentRatelimit, RateLimit, SearchRatelimit};
 
 #[utoipa::path(
     get,

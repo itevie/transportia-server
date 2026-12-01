@@ -1,3 +1,4 @@
+mod activity_feed;
 pub mod bustimes;
 pub mod checklist;
 pub mod comment;
@@ -8,7 +9,6 @@ pub mod model_bus_listings;
 pub mod photo;
 pub mod star_rating;
 pub mod train;
+pub mod trains;
 pub mod transxchange;
 pub mod user;
-mod activity_feed;
-pub mod trains;

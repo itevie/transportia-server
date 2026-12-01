@@ -12,11 +12,13 @@ use crate::db::resource::photo::bus_photo_details::BusPhotoDetailsManager;
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetails;
 use crate::db::resource::photo::model_bus_photo_details::ModelBusPhotoDetailsManager;
 use crate::db::resource::photo::model_bus_photo_details_def::ModelBusPhotoDetails;
-use crate::db::resource::photo::photo_def::{Photo, PhotoDetails, PhotoFilledOut, PhotoSearchResult, PhotoType, PhotoUpdate};
+use crate::db::resource::photo::photo_def::{
+    Photo, PhotoDetails, PhotoFilledOut, PhotoSearchResult, PhotoType, PhotoUpdate,
+};
 use crate::db::resource::photo::train_photo_details::TrainPhotoDetailsManager;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetails;
 use crate::db::util::pagination::PaginatedResponse;
-use crate::db::util::search_pro_max::{search_query, SearchQuery};
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
 
 pub static SQL_PHOTOS: &str = r#"
 CREATE TABLE IF NOT EXISTS photos (
@@ -158,7 +160,11 @@ impl Photos {
         row.map(Photo::try_from).transpose()
     }
 
-    pub async fn get_by_filename(&self, file_name: String, author_id: i64) -> sqlx::Result<Option<Photo>> {
+    pub async fn get_by_filename(
+        &self,
+        file_name: String,
+        author_id: i64,
+    ) -> sqlx::Result<Option<Photo>> {
         let row = sqlx::query_as::<_, PhotoRow>(
             r#"
             SELECT *
@@ -167,10 +173,10 @@ impl Photos {
             AND author_id = $2
             "#,
         )
-            .bind(&file_name)
-            .bind(author_id)
-            .fetch_optional(&self.pool)
-            .await?;
+        .bind(&file_name)
+        .bind(author_id)
+        .fetch_optional(&self.pool)
+        .await?;
 
         row.map(Photo::try_from).transpose()
     }
@@ -200,31 +206,48 @@ impl Photos {
                 AND p.photo_type = 1
             LEFT JOIN model_buses mb
                 ON mb.id = mbd.matched_model_id
-            WHERE TRUE"
+            WHERE TRUE",
         );
 
         search = search
             .eq("p.id", query.id)
             .eq("p.author_id", query.author_id)
-            .eq("p.photo_type", query.photo_type.map(|x| photo_type_to_i64(x)))
+            .eq(
+                "p.photo_type",
+                query.photo_type.map(|x| photo_type_to_i64(x)),
+            )
             .ilike("p.title", query.title.as_deref())
             .ilike("p.description", query.description.as_deref())
             // Bus Details
             .ilike_or(query.bd_reg.as_deref(), ["bd.reg", "v.reg"])
             .ilike_or(query.bd_fleet.as_deref(), ["bd.fleet", "v.fleet"])
             .eq_or(query.bd_livery_id, &["bd.livery_id", "v.livery_id"])
-            .eq_or(query.bd_vehicle_type_id, &["bd.vehicle_type_id", "v.vehicle_type_id"])
+            .eq_or(
+                query.bd_vehicle_type_id,
+                &["bd.vehicle_type_id", "v.vehicle_type_id"],
+            )
             .eq("bd.matched_vehicle_id", query.bd_vehicle_id)
             .eq("bd.route_id", query.bd_route.clone())
             .eq("v.operator_id", query.bd_operator_id.clone())
-            .null_check(query.bd_has_matched_vehicle.is_some(), "bd.matched_vehicle_id", query.bd_has_matched_vehicle.unwrap_or(false))
+            .null_check(
+                query.bd_has_matched_vehicle.is_some(),
+                "bd.matched_vehicle_id",
+                query.bd_has_matched_vehicle.unwrap_or(false),
+            )
             // Tram Details
             .ilike_or(query.td_fleet.as_deref(), ["td.fleet", "t.fleet"])
             .eq_or(query.td_livery_id, &["td.livery_id", "t.livery_id"])
-            .eq_or(query.td_vehicle_type_id, &["td.vehicle_type_id", "t.vehicle_type_id"])
+            .eq_or(
+                query.td_vehicle_type_id,
+                &["td.vehicle_type_id", "t.vehicle_type_id"],
+            )
             .eq_or(query.td_operator_id, &["td.operator_id", "t.operator_id"])
             .eq("td.matched_vehicle_id", query.td_vehicle_id)
-            .null_check(query.td_has_matched_vehicle.is_some(), "td.matched_vehicle_id", query.td_has_matched_vehicle.unwrap_or(false))
+            .null_check(
+                query.td_has_matched_vehicle.is_some(),
+                "td.matched_vehicle_id",
+                query.td_has_matched_vehicle.unwrap_or(false),
+            )
             // Model Bus Details
             .eq("mb.manufacturer", query.mbd_manufacturer.clone())
             .eq("md.product_code", query.mbd_product_code.clone())
@@ -243,13 +266,12 @@ impl Photos {
                     "td.fleet",
                     "t.fleet",
                     "vt.name",
-                    "vl.name"
-                ]
+                    "vl.name",
+                ],
             )
             .limit(page_length)
             .offset(query.offset.map(|offset| offset.max(0)))
-            .order("p.created_at DESC")
-        ;
+            .order("p.created_at DESC");
 
         let mut builder = QueryBuilder::<Postgres>::new("");
 
@@ -268,10 +290,7 @@ impl Photos {
         Ok(PaginatedResponse {
             current_page: query.offset.unwrap_or(0) / page_length + 1,
             total_count,
-            items: results
-                .into_iter()
-                .map(|result| result.photo)
-                .collect(),
+            items: results.into_iter().map(|result| result.photo).collect(),
         })
     }
 
@@ -504,7 +523,7 @@ impl Photos {
         .bind(&photo.title)
         .bind(&photo.description)
         .bind(&photo.created_at)
-            .bind(&photo.exif)
+        .bind(&photo.exif)
         .fetch_one(&self.pool)
         .await;
 
@@ -549,7 +568,7 @@ impl Photos {
         .bind(&photo.title)
         .bind(&photo.description)
         .bind(&photo.created_at)
-            .bind(&photo.exif)
+        .bind(&photo.exif)
         .bind(photo.id)
         .execute(&self.pool)
         .await?;
@@ -702,9 +721,12 @@ impl Photos {
         db: Arc<Database>,
         mut photo: Photo,
     ) -> sqlx::Result<TrainPhotoDetails> {
-        if !matches!(photo.photo_type, PhotoType::Tram) && !matches!(photo.photo_type, PhotoType::Train) {
+        if !matches!(photo.photo_type, PhotoType::Tram)
+            && !matches!(photo.photo_type, PhotoType::Train)
+        {
             return Err(sqlx::Error::Protocol(
-                "Photo's type is not PhotoType::Tram or PhotoType::Train in get_train_details".into(),
+                "Photo's type is not PhotoType::Tram or PhotoType::Train in get_train_details"
+                    .into(),
             ));
         }
 

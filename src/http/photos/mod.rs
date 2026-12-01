@@ -17,11 +17,17 @@ pub fn routes() -> Router<HttpState> {
             axum::routing::post(upload::upload_image)
                 .layer(DefaultBodyLimit::max(25 * 1024 * 1024)),
         )
-        .route("/photos/check-filenames", axum::routing::post(upload::check_filenames))
+        .route(
+            "/photos/check-filenames",
+            axum::routing::post(upload::check_filenames),
+        )
         .route("/photos/{id}", axum::routing::patch(manage::update_photo))
         .route("/photos/{id}", axum::routing::delete(manage::delete_photo))
         .route("/photos/{id}", axum::routing::get(query::get_photo))
-        .route("/photos/{id}/photo-type/{new_type}", axum::routing::patch(manage::update_photo_type))
+        .route(
+            "/photos/{id}/photo-type/{new_type}",
+            axum::routing::patch(manage::update_photo_type),
+        )
         .route(
             "/photos/{id}/image",
             axum::routing::get(image::get_photo_image),

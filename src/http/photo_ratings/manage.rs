@@ -1,5 +1,6 @@
 use crate::db::resource::star_rating::star_rating_def::PhotoRating;
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{RateLimit, RatingRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
@@ -7,7 +8,6 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
-use crate::extractors::ratelimit::{RateLimit, RatingRatelimit};
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct PhotoRatingQuery {

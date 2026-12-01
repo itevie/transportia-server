@@ -1,8 +1,4 @@
-
-use std::{
-    marker::PhantomData,
-    net::SocketAddr,
-};
+use std::{marker::PhantomData, net::SocketAddr};
 
 use axum::{
     extract::{ConnectInfo, FromRef, FromRequestParts},
@@ -11,19 +7,14 @@ use axum::{
 
 use jsonwebtoken::{DecodingKey, Validation, decode};
 
-use crate::{
-    http::HttpState,
-    util::jwt::JwtClaims,
-};
+use crate::{http::HttpState, util::jwt::JwtClaims};
 
 use super::{
     bucket::{RateLimitBucket, RateLimitPolicy},
     state::{RateLimitIdentity, RateLimitState},
 };
 
-pub struct RateLimit<B: RateLimitPolicy>(
-    PhantomData<B>,
-);
+pub struct RateLimit<B: RateLimitPolicy>(PhantomData<B>);
 
 impl<B: RateLimitPolicy> RateLimit<B> {
     pub const BUCKET: RateLimitBucket = B::BUCKET;
@@ -37,10 +28,7 @@ where
 {
     type Rejection = super::rejection::RateLimitRejection;
 
-    async fn from_request_parts(
-        parts: &mut Parts,
-        state: &S,
-    ) -> Result<Self, Self::Rejection> {
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let state = HttpState::from_ref(state);
 
         // Authentication bucket always uses the IP address.
@@ -52,27 +40,21 @@ where
             Self::get_ip(parts).map(RateLimitIdentity::Ip)
         };
 
-        let identity = identity.unwrap_or_else(|| {
-            RateLimitIdentity::Ip("unknown".to_string())
-        });
+        let identity = identity.unwrap_or_else(|| RateLimitIdentity::Ip("unknown".to_string()));
 
         match state.ratelimit.check(B::BUCKET, identity) {
             Ok(_) => Ok(Self(PhantomData)),
-            Err(result) => Err(
-                super::rejection::RateLimitRejection {
-                    retry_after: result.retry_after,
-                }
-            ),
+            Err(result) => Err(super::rejection::RateLimitRejection {
+                retry_after: result.retry_after,
+            }),
         }
     }
 }
 
 impl<B: RateLimitPolicy> RateLimit<B> {
-    fn get_user_id(
-        parts: &Parts,
-        ratelimit: &RateLimitState,
-    ) -> Option<i64> {
-        let token = parts.headers
+    fn get_user_id(parts: &Parts, ratelimit: &RateLimitState) -> Option<i64> {
+        let token = parts
+            .headers
             .get("Authorization")?
             .to_str()
             .ok()?
@@ -85,12 +67,13 @@ impl<B: RateLimitPolicy> RateLimit<B> {
             &DecodingKey::from_secret(secret),
             &Validation::default(),
         )
-            .ok()
-            .map(|token_data| token_data.claims.sub)
+        .ok()
+        .map(|token_data| token_data.claims.sub)
     }
 
     fn get_ip(parts: &Parts) -> Option<String> {
-        parts.extensions
+        parts
+            .extensions
             .get::<ConnectInfo<SocketAddr>>()
             .map(|connect_info| connect_info.0.ip().to_string())
     }

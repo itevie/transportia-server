@@ -1,14 +1,12 @@
-use std::io::Cursor;
 use exif::{Context, Reader, Tag};
 use image::metadata::Orientation;
 use serde_json::{Map, Number, Value};
+use std::io::Cursor;
 
 pub fn extract_exif(data: &[u8], ignore_sensitive: bool) -> Option<Value> {
     let mut cursor = Cursor::new(data);
 
-    let exif = Reader::new()
-        .read_from_container(&mut cursor)
-        .ok()?;
+    let exif = Reader::new().read_from_container(&mut cursor).ok()?;
 
     let mut metadata = Map::new();
 
@@ -59,14 +57,10 @@ pub fn extract_exif(data: &[u8], ignore_sensitive: bool) -> Option<Value> {
                 .get_uint(0)
                 .map(|value| Value::Number(Number::from(value)))
                 .unwrap_or_else(|| {
-                    Value::String(
-                        field.display_value().with_unit(&exif).to_string(),
-                    )
+                    Value::String(field.display_value().with_unit(&exif).to_string())
                 })
         } else {
-            Value::String(
-                field.display_value().with_unit(&exif).to_string(),
-            )
+            Value::String(field.display_value().with_unit(&exif).to_string())
         };
 
         section_metadata.insert(key, value);
@@ -76,8 +70,7 @@ pub fn extract_exif(data: &[u8], ignore_sensitive: bool) -> Option<Value> {
 }
 
 pub fn get_photo_orientation(exif: Option<&sqlx::types::Json<Value>>) -> Orientation {
-    exif
-        .and_then(|exif| exif.0.get("tiff"))
+    exif.and_then(|exif| exif.0.get("tiff"))
         .and_then(|tiff| tiff.get("Orientation"))
         .and_then(Value::as_u64)
         .map(|value| match value {

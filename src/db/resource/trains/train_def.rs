@@ -1,6 +1,6 @@
+use crate::db::resource::photo::photo_def::PhotoType;
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use utoipa::ToSchema;
-use crate::db::resource::photo::photo_def::PhotoType;
 
 #[derive(Debug, Clone, Copy, Serialize_repr, Deserialize_repr, ToSchema)]
 #[repr(i64)]

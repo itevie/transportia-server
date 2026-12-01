@@ -10,7 +10,9 @@ use crate::db::resource::train::tram_announcement_audio::TramAnnouncementAudioQu
 use crate::db::resource::train::tram_announcement_audio_def::TramAnnouncementAudio;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
-use crate::extractors::ratelimit::{MediaRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit};
+use crate::extractors::ratelimit::{
+    MediaRatelimit, QueryRatelimit, RateLimit, SearchRatelimit, UpdateRatelimit,
+};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 

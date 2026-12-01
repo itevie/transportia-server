@@ -1,13 +1,13 @@
+use crate::extractors::ratelimit::{AuthenticationRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
+use crate::validation::fields::{FieldValidationType, check_field_valid};
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use utoipa::ToSchema;
-use crate::extractors::ratelimit::{AuthenticationRatelimit, RateLimit};
-use crate::validation::fields::{check_field_valid, FieldValidationType};
 
 #[derive(Deserialize, ToSchema)]
 pub struct RegistrationBody {
@@ -57,7 +57,11 @@ pub async fn register(
     state
         .db
         .users
-        .create(&user.email, &check_field_valid(user.username, FieldValidationType::Username)?, &user.password)
+        .create(
+            &user.email,
+            &check_field_valid(user.username, FieldValidationType::Username)?,
+            &user.password,
+        )
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 

@@ -108,7 +108,7 @@ impl Users {
                 CASE WHEN $2 THEN password_hash ELSE ''::TEXT END AS password_hash
             FROM users
             WHERE email = $1
-            "#, 
+            "#,
         )
         .bind(email.to_lowercase())
         .bind(include_sensitive)
@@ -179,11 +179,11 @@ impl Users {
 
                 FROM photos
                 WHERE author_id = $1
-                "#
-            )
-            .bind(user_id)
-            .fetch_one(&self.pool)
-            .await
+                "#,
+        )
+        .bind(user_id)
+        .fetch_one(&self.pool)
+        .await
     }
     pub async fn create(&self, email: &str, username: &str, password: &str) -> sqlx::Result<i64> {
         let password_hash = bcrypt::hash(password, bcrypt::DEFAULT_COST)
@@ -221,18 +221,18 @@ impl Users {
                     profile_picture = $8
                 WHERE id = $9
                 "#,
-            )
-            .bind(&user.username)
-            .bind(&user.display_name)
-            .bind(&user.bio)
-            .bind(user.trusted_user)
-            .bind(user.admin)
-            .bind(user.public_favourites)
-            .bind(user.public_models)
-            .bind(&user.profile_picture)
-            .bind(user.id)
-            .execute(&self.pool)
-            .await?;
+        )
+        .bind(&user.username)
+        .bind(&user.display_name)
+        .bind(&user.bio)
+        .bind(user.trusted_user)
+        .bind(user.admin)
+        .bind(user.public_favourites)
+        .bind(user.public_models)
+        .bind(&user.profile_picture)
+        .bind(user.id)
+        .execute(&self.pool)
+        .await?;
 
         Ok(())
     }

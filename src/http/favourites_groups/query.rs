@@ -1,13 +1,13 @@
 use crate::db::resource::favourite::favourite_group::FavouriteGroupQuery;
 use crate::db::resource::favourite::favourite_group_def::FavouritesGroup;
 use crate::extractors::authenticator::AuthUser;
+use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use crate::extractors::ratelimit::{FavouriteRatelimit, RateLimit};
 
 #[utoipa::path(
     get,
@@ -48,7 +48,10 @@ pub async fn fetch_favourite_groups(
         .ok_or_else(|| ApiError::NotFound(format!("User with id {} not found", id)))?;
 
     if user.id != user_id && user.public_favourites == false {
-        return Err(ApiError::Unauthorized(format!("User {} does not have public favourites enabled", id)));
+        return Err(ApiError::Unauthorized(format!(
+            "User {} does not have public favourites enabled",
+            id
+        )));
     }
 
     let groups = state

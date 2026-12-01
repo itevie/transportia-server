@@ -1,13 +1,13 @@
+use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetailsFilledOut;
 use crate::db::resource::photo::model_bus_photo_details_def::ModelBusPhotoDetailsFilledOut;
+use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetailsFilledOut;
 use crate::db::resource::user::def::User;
 use serde::{Deserialize, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use sqlx::FromRow;
 use utoipa::ToSchema;
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
-use crate::db::resource::photo::photo::PhotoQuery;
 
 #[derive(Debug, Clone, Copy, Serialize_repr, Deserialize_repr, ToSchema)]
 #[repr(i64)]
@@ -77,9 +77,11 @@ where
     S: serde::Serializer,
 {
     match value {
-        Some(value) => {
-            value.0.get("exif").unwrap_or(&value.0).serialize(serializer)
-        }
+        Some(value) => value
+            .0
+            .get("exif")
+            .unwrap_or(&value.0)
+            .serialize(serializer),
         None => serializer.serialize_none(),
     }
 }

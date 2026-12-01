@@ -1,4 +1,3 @@
-
 #[macro_export]
 macro_rules! filter_eq {
     ($builder:expr, $column:expr, $value:expr) => {

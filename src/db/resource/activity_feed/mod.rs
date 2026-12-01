@@ -1,11 +1,11 @@
-use std::sync::Arc;
-use sqlx::{PgPool};
 use crate::db::Database;
+use sqlx::PgPool;
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct ActivityFeed {
     pool: PgPool,
-    db: Arc<Database>
+    db: Arc<Database>,
 }
 
 pub struct ActivityFeedQuery {
@@ -14,7 +14,5 @@ pub struct ActivityFeedQuery {
 }
 
 impl ActivityFeed {
-    pub async fn search_feed(&self, query: &ActivityFeedQuery) {
-
-    }
+    pub async fn search_feed(&self, query: &ActivityFeedQuery) {}
 }

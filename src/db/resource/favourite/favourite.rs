@@ -1,10 +1,7 @@
 use std::sync::Arc;
 
 use chrono::Utc;
-use sqlx::{
-    Decode, PgPool, Postgres, Type,
-    postgres::{PgTypeInfo, PgValueRef},
-};
+use sqlx::PgPool;
 
 use crate::db::Database;
 use crate::db::resource::bustimes::vehicle::BtVehicles;

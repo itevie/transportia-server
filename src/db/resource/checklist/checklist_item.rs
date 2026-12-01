@@ -1,6 +1,5 @@
 use crate::db::Database;
 use crate::db::resource::bustimes::vehicle::BtVehicles;
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::checklist::checklist_def::{Checklist, ChecklistType};
 use crate::db::resource::checklist::checklist_item_def::{
     ChecklistItem, ChecklistItemFilledOut, ChecklistObj,

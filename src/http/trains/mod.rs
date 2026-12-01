@@ -1,6 +1,6 @@
 use crate::http::HttpState;
 use axum::Router;
-use axum::routing::{get, post};
+use axum::routing::get;
 
 pub mod train;
 pub mod train_classes;

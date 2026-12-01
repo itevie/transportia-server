@@ -1,7 +1,7 @@
 use crate::db::resource::photo::photo::Photos;
 use crate::db::resource::photo::photo_def::{Photo, PhotoFilledOut, PhotoType};
 use crate::extractors::authenticator::AuthUser;
-use crate::extractors::ratelimit::{RateLimit, SearchRatelimit, UpdateRatelimit, UploadRatelimit};
+use crate::extractors::ratelimit::{RateLimit, SearchRatelimit, UploadRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::util::exif::extract_exif;

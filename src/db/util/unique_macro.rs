@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{LazyLock, RwLock};
+use std::sync::LazyLock;
 
 pub static ALLOWED_UNIQUE_FILTERS: LazyLock<
     HashMap<&'static str, Vec<(&'static str, &'static str)>>,

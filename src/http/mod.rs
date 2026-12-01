@@ -1,7 +1,6 @@
 use crate::bods::datafeed::BodsSiriVmClient;
 use crate::db::Database;
 use crate::extractors::ratelimit::RateLimitState;
-use crate::http::users::registration;
 use axum::Router;
 use meta::meta;
 use std::sync::Arc;

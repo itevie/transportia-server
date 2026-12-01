@@ -9,7 +9,7 @@ pub async fn fetch() -> Result<Vec<BusListingResource>, Box<dyn std::error::Erro
     let client = Client::new();
 
     let per_page = 30;
-    let category = "YLQYN3GWSKLXG7KHJLBLOIQI".to_string();
+    let _category = "YLQYN3GWSKLXG7KHJLBLOIQI".to_string();
 
     let mut listings = Vec::new();
 
@@ -96,7 +96,7 @@ pub fn get_details(title: String) -> ListingDetails {
 
 fn convert_product(part: Product, url: &str) -> BusListingResource {
     let details = get_details(part.name.clone());
-    let title_parts = part.name.split(" / ").collect::<Vec<&str>>();
+    let _title_parts = part.name.split(" / ").collect::<Vec<&str>>();
 
     BusListingResource {
         id: 0,

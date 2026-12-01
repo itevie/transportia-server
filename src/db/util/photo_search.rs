@@ -1,4 +1,4 @@
-use sqlx::{PgPool, Postgres, QueryBuilder};
+use sqlx::{Postgres, QueryBuilder};
 
 use crate::db::resource::photo::photo::{PhotoOrderBy, PhotoQuery, Photos};
 use crate::db::resource::photo::photo_def::{Photo, PhotoType};

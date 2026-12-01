@@ -10,11 +10,9 @@ use crate::db::resource::bustimes::vehicle_def::{
 };
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::photo::photo::Photos;
-use crate::db::resource::transxchange::line_def::TxLine;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
-use crate::{distinct_on, filter_bool, filter_eq, filter_ilike, filter_search, search_query};
 
 pub static SQL_BT_VEHICLE: &str = r#"
 CREATE TABLE IF NOT EXISTS bt_vehicles (

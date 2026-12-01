@@ -1,6 +1,6 @@
 use crate::db::resource::model_bus_listings::model_bus_listing_def::BusListingResource;
 use crate::fetchers::models::mbc::get_details;
-use anyhow::{Context, Result};
+use anyhow::Result;
 use reqwest::Url;
 use scraper::{Html, Selector};
 

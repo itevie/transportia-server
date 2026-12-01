@@ -6,7 +6,6 @@ use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use utoipa::ToSchema;
 
 use crate::db::Database;
-use crate::db::resource::bustimes::vehicle_def::BtVehicleSearchResult;
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::photo::bus_photo_details::BusPhotoDetailsManager;
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetails;

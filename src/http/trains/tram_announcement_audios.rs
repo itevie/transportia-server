@@ -5,7 +5,7 @@ use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
-use crate::auth::quick::{is_admin, is_trusted_user};
+use crate::auth::quick::is_trusted_user;
 use crate::db::resource::train::tram_announcement_audio::TramAnnouncementAudioQuery;
 use crate::db::resource::train::tram_announcement_audio_def::TramAnnouncementAudio;
 use crate::extractors::authenticator::AuthUser;

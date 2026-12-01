@@ -1,4 +1,3 @@
-use crate::db::resource::photo::photo_def::PhotoType;
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use utoipa::ToSchema;
 

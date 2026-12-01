@@ -5,7 +5,7 @@ use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::{Response, StatusCode};
+use axum::http::StatusCode;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -38,7 +38,7 @@ pub struct FavouriteQuery {
 pub async fn create_favourite(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
-    Path(path_user_id): Path<i64>,
+    Path(_path_user_id): Path<i64>,
     _ratelimit: RateLimit<FavouriteRatelimit>,
     Query(query): Query<FavouriteQuery>,
 ) -> Result<StatusCode, ApiError> {
@@ -75,7 +75,7 @@ pub async fn create_favourite(
 pub async fn delete_favourite(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
-    Path(path_user_id): Path<i64>,
+    Path(_path_user_id): Path<i64>,
     _ratelimit: RateLimit<FavouriteRatelimit>,
     Query(query): Query<FavouriteQuery>,
 ) -> Result<StatusCode, ApiError> {
@@ -126,7 +126,7 @@ pub struct UpdateFavouriteGroupRequest {
 pub async fn update_favourite_group(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
-    Path((path_user_id, target_type, target_id)): Path<(i64, FavouriteType, i64)>,
+    Path((_path_user_id, target_type, target_id)): Path<(i64, FavouriteType, i64)>,
     _ratelimit: RateLimit<FavouriteRatelimit>,
     Json(request): Json<UpdateFavouriteGroupRequest>,
 ) -> Result<Json<bool>, ApiError> {

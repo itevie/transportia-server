@@ -5,7 +5,6 @@ use axum::{
     Json,
     extract::{Query, State},
 };
-use utoipa::path;
 
 #[utoipa::path(
     get,

@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::bucket::{RateLimitBucket, RateLimitConfig};
+use super::bucket::RateLimitBucket;
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 pub enum RateLimitIdentity {

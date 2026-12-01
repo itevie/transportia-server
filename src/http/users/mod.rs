@@ -1,6 +1,5 @@
 use crate::http::HttpState;
 use axum::Router;
-use tracing_subscriber::registry;
 
 pub mod login;
 pub mod manage;

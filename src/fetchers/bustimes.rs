@@ -4,7 +4,7 @@ use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
 use crate::db::resource::last_fetch::last_fetch::LastFetch;
 use crate::fetchers::util::has_passed;
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::TimeDelta;
 use reqwest::Client;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};

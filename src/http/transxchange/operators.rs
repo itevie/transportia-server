@@ -1,4 +1,3 @@
-use crate::db;
 use crate::db::resource::transxchange::operator_def::TxOperator;
 use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;

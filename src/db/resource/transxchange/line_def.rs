@@ -1,4 +1,3 @@
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;

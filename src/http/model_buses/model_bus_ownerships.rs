@@ -3,9 +3,9 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
-use utoipa::{IntoParams, ToSchema};
+use utoipa::ToSchema;
 
-use crate::auth::quick::{check_user, is_admin, is_trusted_user};
+use crate::auth::quick::check_user;
 use crate::db::resource::model_bus::model_bus_ownership::{
     ModelBusOwnershipQuery, ModelBusOwnerships,
 };
@@ -13,11 +13,9 @@ use crate::db::resource::model_bus::model_bus_ownership_def::{
     ModelBusOwnership, ModelBusOwnershipFilledOut,
 };
 use crate::extractors::authenticator::AuthUser;
-use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{CreateRatelimit, QueryRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
-use crate::validation::checklists::check_checklist_obj;
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 pub struct ModelBusOwnershipCreateRequest {

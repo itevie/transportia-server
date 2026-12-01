@@ -1,5 +1,4 @@
 use crate::auth::quick::is_trusted_user;
-use crate::db;
 use crate::db::resource::bustimes::vehicle::{BtVehicleQuery, BtVehicles};
 use crate::db::resource::bustimes::vehicle_def::BtVehicleFilleOut;
 use crate::db::util::pagination::PaginatedResponse;

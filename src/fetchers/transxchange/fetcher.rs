@@ -40,7 +40,7 @@ pub async fn fetch_transxchange(db: Arc<Database>) {
             }
         }
 
-        for (operator, lines, journeys, services) in parsed_results {
+        for (operator, lines, _journeys, _services) in parsed_results {
             match db2.tx_operators.upsert(&operator).await {
                 Ok(_) => (),
                 Err(err) => {

@@ -2,8 +2,6 @@ use crate::db::util::serde::double_option;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::define_update;
-use crate::validation::fields::FieldValidationType;
 use bitflags::bitflags;
 use sqlx::FromRow;
 

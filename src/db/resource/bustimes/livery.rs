@@ -1,5 +1,4 @@
 use crate::db::resource::bustimes::livery_def::BtLivery;
-use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -53,7 +52,7 @@ impl BtLiveries {
     pub async fn search(&self, query: &LiveryQuery) -> sqlx::Result<Vec<BtLivery>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
-        let mut search = SearchQuery::new(
+        let search = SearchQuery::new(
             "*",
             r#"
                 FROM bt_liveries

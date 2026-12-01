@@ -1,6 +1,6 @@
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetailsUpdate;
 use crate::db::resource::photo::photo::Photos;
-use crate::extractors::ratelimit::{RateLimit, RatingRatelimit, UpdateRatelimit};
+use crate::extractors::ratelimit::{RateLimit, UpdateRatelimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;

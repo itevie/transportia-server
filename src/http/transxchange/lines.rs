@@ -1,7 +1,5 @@
-use crate::db;
 use crate::db::resource::transxchange::line::TxLineQuery;
 use crate::db::resource::transxchange::line_def::TxLine;
-use crate::db::resource::transxchange::operator_def::TxOperator;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;

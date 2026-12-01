@@ -1,7 +1,5 @@
-use crate::db::resource::bustimes::vehicle_def::BtVehicle;
 use crate::db::resource::photo::bus_photo_details_def::BusPhotoDetailsFilledOut;
 use crate::db::resource::photo::model_bus_photo_details_def::ModelBusPhotoDetailsFilledOut;
-use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetailsFilledOut;
 use crate::db::resource::user::def::User;
 use serde::{Deserialize, Serialize};

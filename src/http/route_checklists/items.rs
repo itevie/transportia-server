@@ -1,7 +1,7 @@
 use crate::auth::quick::check_route_checklist;
 use crate::db::resource::checklist::checklist_def::ChecklistType;
 use crate::extractors::authenticator::AuthUser;
-use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit, UpdateRatelimit};
+use crate::extractors::ratelimit::{ChecklistRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::validation::checklists::check_checklist_obj;

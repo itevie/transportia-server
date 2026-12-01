@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
 
@@ -9,7 +9,6 @@ use crate::db::resource::model_bus::model_bus_def::{ModelBus, ModelBusFilledOut}
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
-use crate::search_query;
 
 pub static SQL_MODEL_BUSES: &str = r#"
 CREATE TABLE IF NOT EXISTS model_buses (
@@ -342,7 +341,7 @@ impl ModelBuses {
     pub async fn fill_out(
         db: Arc<Database>,
         model_buses: Vec<ModelBus>,
-        user_id: Option<i64>,
+        _user_id: Option<i64>,
     ) -> sqlx::Result<Vec<ModelBusFilledOut>> {
         let mut filled_out = Vec::with_capacity(model_buses.len());
 

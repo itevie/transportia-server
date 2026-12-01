@@ -1,4 +1,4 @@
-use crate::extractors::ratelimit::{AuthenticationRatelimit, QueryRatelimit, RateLimit};
+use crate::extractors::ratelimit::{AuthenticationRatelimit, RateLimit};
 use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use crate::util;

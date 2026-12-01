@@ -40,8 +40,7 @@ use crate::db::resource::train::train_operator::{SQL_TRAIN_OPERATOR, TramOperato
 use crate::db::resource::train::tram_announcement_audio::{
     SQL_TRAM_ANNOUNCEMENT_AUDIO, TramAnnouncementAudios,
 };
-use crate::db::resource::train::tram_route::SQL_TRAM_ROUTE;
-use crate::db::resource::train::tram_stop::{SQL_TRAM_STOP, TramStops};
+use crate::db::resource::train::tram_stop::TramStops;
 use crate::db::resource::transxchange::line::{SQL_TX_LINE, TxLines};
 use crate::db::resource::transxchange::operator::{SQL_TX_OPERATOR, TxOperators};
 use crate::db::resource::user::{SQL_USER, Users};

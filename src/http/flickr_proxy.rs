@@ -2,7 +2,6 @@ use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Query, State};
-use reqwest::StatusCode;
 use serde::Deserialize;
 use serde_json::Value;
 use utoipa::{IntoParams, ToSchema};

@@ -1,6 +1,6 @@
 use crate::db::resource::transxchange::line_def::{TxLine, TxLineSearchResult};
 use crate::db::util::pagination::PaginatedResponse;
-use crate::db::util::search_pro_max::{PgQueryType, SearchQuery, search_query};
+use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
@@ -91,7 +91,7 @@ impl TxLines {
     pub async fn search(&self, query: &TxLineQuery) -> sqlx::Result<PaginatedResponse<TxLine>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
-        let mut search = SearchQuery::new(
+        let search = SearchQuery::new(
             "l.*, COUNT(*) OVER() AS total_count",
             r#"
                     FROM tx_lines l
@@ -99,7 +99,7 @@ impl TxLines {
             "#,
         );
 
-        let mut search = search
+        let search = search
             .ilike("l.tx_id", query.tx_id.as_deref())
             .ilike("l.name", query.name.as_deref())
             .ilike("l.line_id", query.line_id.as_deref())

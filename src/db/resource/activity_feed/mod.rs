@@ -14,5 +14,5 @@ pub struct ActivityFeedQuery {
 }
 
 impl ActivityFeed {
-    pub async fn search_feed(&self, query: &ActivityFeedQuery) {}
+    pub async fn search_feed(&self, _query: &ActivityFeedQuery) {}
 }

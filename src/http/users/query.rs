@@ -1,9 +1,8 @@
-use crate::db;
 use crate::db::resource::user::UserQuery;
 use crate::db::resource::user::def::{User, UserStats};
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::ratelimit::{
-    AuthenticationRatelimit, QueryRatelimit, RateLimit, SearchRatelimit,
+    QueryRatelimit, RateLimit, SearchRatelimit,
 };
 use crate::http::HttpState;
 use crate::http::errors::ApiError;

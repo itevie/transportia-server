@@ -5,7 +5,6 @@ use crate::http::HttpState;
 use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -197,7 +196,7 @@ pub async fn get_favourite(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
     _ratelimit: RateLimit<FavouriteRatelimit>,
-    Path((path_user_id, target_type, target_id)): Path<(i64, FavouriteType, i64)>,
+    Path((_path_user_id, target_type, target_id)): Path<(i64, FavouriteType, i64)>,
 ) -> Result<Json<Option<Favourite>>, ApiError> {
     let favourite = state
         .db

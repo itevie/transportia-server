@@ -1,5 +1,5 @@
 use crate::db::resource::star_rating::star_rating_def::PhotoRating;
-use sqlx::{PgPool, Row};
+use sqlx::PgPool;
 
 pub static SQL_PHOTO_RATING: &str = r#"
 CREATE TABLE IF NOT EXISTS photo_ratings (

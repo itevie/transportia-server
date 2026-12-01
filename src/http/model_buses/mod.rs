@@ -1,5 +1,4 @@
 use crate::http::HttpState;
-use crate::http::photo_ratings::{manage, query};
 use axum::Router;
 use axum::routing::get;
 

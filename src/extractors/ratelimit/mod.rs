@@ -5,4 +5,4 @@ pub mod state;
 
 pub use bucket::*;
 pub use extractor::RateLimit;
-pub use state::{RateLimitIdentity, RateLimitState};
+pub use state::RateLimitState;

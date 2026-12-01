@@ -1,5 +1,4 @@
 use crate::http::HttpState;
-use crate::http::bus_listings::query;
 use axum::Router;
 
 pub mod siri;

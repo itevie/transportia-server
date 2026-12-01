@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
-use utoipa::{IntoParams, ToSchema};
+use utoipa::ToSchema;
 
 use crate::auth::quick::{is_admin, is_trusted_user};
 use crate::db::resource::model_bus::model_bus::{ModelBusQuery, ModelBuses};

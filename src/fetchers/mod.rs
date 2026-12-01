@@ -16,7 +16,7 @@ pub fn run_all_in_background(db: Arc<Database>) {
 }
 
 pub async fn run_all(db: Arc<Database>) {
-    let last_fetches = db.last_fetches.get().await.unwrap();
+    let _last_fetches = db.last_fetches.get().await.unwrap();
 
     transxchange::fetcher::fetch_transxchange(db.clone()).await;
     // models::fetcher::fetch_model_bus_listings(db.clone(), last_fetches).await;

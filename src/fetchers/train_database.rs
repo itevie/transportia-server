@@ -1,9 +1,8 @@
 use crate::db::Database;
-use crate::db::resource::train::train_class::TrainClasses;
 use crate::db::resource::train::train_class_def::TrainClassDef;
 use crate::db::resource::train::train_def::Train;
 use crate::db::resource::train::train_operator_def::TrainOperator;
-use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
+use crate::db::resource::trains::train_def::TrainType;
 use crate::http::errors::ApiError;
 use csv::ReaderBuilder;
 use serde::Deserialize;
@@ -12,7 +11,6 @@ use std::fs;
 use std::fs::File;
 use std::path::Path;
 use std::sync::Arc;
-use tokio::io::AsyncReadExt;
 
 static TRAM_LIGHT_RAIL_SPREADSHEET: &str = "https://docs.google.com/spreadsheets/d/14nT4XBiztzcyNSRklmhxGC5BW2i8Ll4inXG-3ZSnUKI/pub?gid=24809617&single=true&output=csv";
 static LOCOMOTIVE_SPREADSHEET: &str = "https://docs.google.com/spreadsheets/d/14nT4XBiztzcyNSRklmhxGC5BW2i8Ll4inXG-3ZSnUKI/pub?gid=0&single=true&output=csv";
@@ -70,7 +68,7 @@ pub struct TrainDataRow {
 }
 
 pub async fn load(db: Arc<Database>, path: &str, t: TrainType) -> Result<(), ApiError> {
-    let class_map = HashMap::from([
+    let _class_map = HashMap::from([
         ("M5000", "Bombardier M5000"),
         ("Citylink", "Stadler Citylink"),
     ]);

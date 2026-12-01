@@ -1,7 +1,6 @@
 use crate::bods::siri_vm::{ServiceDelivery, SiriResponse};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::time::Duration;
 use thiserror::Error;
 use utoipa::{IntoParams, ToSchema};

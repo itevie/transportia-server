@@ -16,6 +16,7 @@ pub static KNOWN_MANUFACTURERS: &[&str] = &[
     "Creative Master",
     "OOC",
     "80m",
+    "Resin Specialist",
     "Original Omnibus Company",
     "Sun Star",
     "Base Toys",

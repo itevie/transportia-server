@@ -22,7 +22,7 @@ impl Photos {
             bd_operator_id: None,
             td_fleet: None,
             td_livery_id: None,
-            td_vehicle_type_id: None,
+            td_class_id: None,
             td_operator_id: None,
             td_vehicle_id: None,
             td_has_matched_vehicle: None,
@@ -336,7 +336,7 @@ impl Photos {
                 .push(")");
         }
 
-        if let Some(value) = query.td_vehicle_type_id {
+        if let Some(value) = query.td_class_id {
             builder
                 .push(" AND (td.vehicle_type_id = ")
                 .push_bind(value)

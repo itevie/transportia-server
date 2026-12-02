@@ -40,6 +40,11 @@ pub async fn load_train_database(db: Arc<Database>) -> Result<(), ApiError> {
             "./data/train_data/loco.csv",
             TrainType::Locomotive,
         ),
+        (
+            BMU_SPREADSHEETS,
+            "./data/train_data/bmu.csv",
+            TrainType::BiModalUnit,
+        ),
     ];
 
     for part in parts {

@@ -64,12 +64,13 @@ pub struct PhotoQuery {
     pub bd_route: Option<String>,
     pub bd_operator_id: Option<String>,
 
-    // Tram details
+    // Train details
     pub td_fleet: Option<String>,
     pub td_livery_id: Option<i64>,
-    pub td_vehicle_type_id: Option<i64>,
+    pub td_class_id: Option<i64>,
     pub td_operator_id: Option<i64>,
     pub td_vehicle_id: Option<i64>,
+    // pub td_tram_and_train: Option<bool>,
     pub td_has_matched_vehicle: Option<bool>,
 
     // Model bus details
@@ -197,7 +198,7 @@ impl Photos {
                 ON vt.id = v.livery_id
             LEFT JOIN train_photo_details td
                 ON td.id = p.obj_details_id
-                AND p.photo_type = 3
+                AND p.photo_type = 2
             LEFT JOIN trains t
                 ON t.id = td.matched_vehicle_id
             LEFT JOIN model_bus_photo_details mbd
@@ -237,7 +238,7 @@ impl Photos {
             .ilike_or(query.td_fleet.as_deref(), ["td.fleet", "t.fleet"])
             .eq_or(query.td_livery_id, &["td.livery_id", "t.livery_id"])
             .eq_or(
-                query.td_vehicle_type_id,
+                query.td_class_id,
                 &["td.vehicle_type_id", "t.vehicle_type_id"],
             )
             .eq_or(query.td_operator_id, &["td.operator_id", "t.operator_id"])
@@ -443,7 +444,7 @@ impl Photos {
             builder.push(")");
         }
 
-        if let Some(value) = query.td_vehicle_type_id {
+        if let Some(value) = query.td_class_id {
             builder.push(" AND (td.vehicle_type_id = ");
             builder.push_bind(value);
             builder.push(" OR t.tram_type_id = ");

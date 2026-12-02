@@ -403,7 +403,7 @@ impl Trains {
                 .search_new(&PhotoQuery {
                     id: None,
                     author_id: None,
-                    photo_type: Some(PhotoType::Tram),
+                    photo_type: Some(PhotoType::Train),
                     title: None,
                     description: None,
                     search: None,
@@ -421,7 +421,7 @@ impl Trains {
                     // Tram details
                     td_fleet: None,
                     td_livery_id: None,
-                    td_vehicle_type_id: None,
+                    td_class_id: None,
                     td_operator_id: None,
                     td_vehicle_id: Some(tram.id),
                     td_has_matched_vehicle: None,

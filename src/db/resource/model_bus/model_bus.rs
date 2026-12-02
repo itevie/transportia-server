@@ -152,32 +152,10 @@ impl ModelBuses {
                 "mb.vehicle_type",
                 "v.reg",
                 "v.fleet",
+                "l.name",
+                "vt.name"
             ],
         )
-        // Search linked vehicles
-        // .normalized_exists(
-        //     "FROM bt_vehicles bv",
-        //     "bv.id = mb.vehicle_link",
-        //     [
-        //         "bv.reg",
-        //         "bv.fleet",
-        //         "bv.previous_reg",
-        //         "bv.name",
-        //         "bv.branding",
-        //         "bv.operator_id",
-        //     ],
-        // )
-        //
-        // // Search linked vehicle types
-        // .normalized_exists(
-        //     "FROM bt_vehicle_types bvt",
-        //     "bvt.id = mb.vehicle_type_link",
-        //     [
-        //         "bvt.name",
-        //         "bvt.style",
-        //         "bvt.fuel",
-        //     ],
-        // )
         .order("mb.manufacturer ASC, mb.product_code ASC")
         .limit(page_length)
         .offset(Some(offset));
@@ -185,8 +163,6 @@ impl ModelBuses {
         let mut builder = QueryBuilder::<Postgres>::new("");
 
         search_query(&mut builder, &search)?;
-
-        println!("{:#?}", builder.sql());
 
         builder
             .build_query_as::<ModelBus>()

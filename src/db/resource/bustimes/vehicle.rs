@@ -9,7 +9,8 @@ use crate::db::resource::bustimes::vehicle_def::{
     BtVehicle, BtVehicleFilleOut, BtVehicleSearchResult,
 };
 use crate::db::resource::favourite::favourite_def::FavouriteType;
-use crate::db::resource::photo::photo::Photos;
+use crate::db::resource::photo::photo::{PhotoQuery, Photos};
+use crate::db::resource::photo::photo_def::PhotoType;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
@@ -424,8 +425,48 @@ impl BtVehicles {
 
             let photos = db
                 .photos
-                .search(&Photos::query_only_search(vehicle.reg.clone()))
-                .await?;
+                .search_new(&PhotoQuery {
+                    id: None,
+                    author_id: None,
+                    photo_type: Some(PhotoType::Bus),
+                    title: None,
+                    description: None,
+                    search: Some(vehicle.reg.clone()),
+                    bd_reg: None,
+                    bd_fleet: None,
+                    bd_livery_id: None,
+                    bd_vehicle_type_id: None,
+                    bd_vehicle_id: None,
+                    bd_has_matched_vehicle: None,
+                    bd_route: None,
+                    bd_operator_id: None,
+                    td_fleet: None,
+                    td_livery_id: None,
+                    td_class_id: None,
+                    td_operator_id: None,
+                    td_vehicle_id: None,
+                    td_has_matched_vehicle: None,
+                    mbd_manufacturer: None,
+                    mbd_product_code: None,
+                    mbd_scale: None,
+                    mbd_operator: None,
+                    mbd_livery: None,
+                    mbd_fleet_number: None,
+                    mbd_registration: None,
+                    mbd_route_number: None,
+                    mbd_destination: None,
+                    mbd_vehicle_type: None,
+                    mbd_has_certificate: None,
+                    mbd_released: None,
+                    mbd_model_id: None,
+                    mbd_has_matched_model: None,
+                    mbd_owner_id: None,
+                    page_length: None,
+                    offset: None,
+                    order_by: None,
+                })
+                .await?
+                .items;
 
             filled_vehicles.push(BtVehicleFilleOut {
                 id: vehicle.id,

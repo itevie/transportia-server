@@ -5,6 +5,7 @@ use crate::db::resource::transxchange::line_def::TxLine;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
+use crate::db::resource::transxchange::operator_def::TxOperator;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
 pub struct BusPhotoDetails {
@@ -15,6 +16,7 @@ pub struct BusPhotoDetails {
     pub fleet: Option<String>,
     pub livery_id: Option<i64>,
     pub vehicle_type_id: Option<i64>,
+    pub operator_id: Option<String>,
     pub route_id: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, FromRow)]
@@ -28,6 +30,8 @@ pub struct BusPhotoDetailsFilledOut {
     pub livery_id: Option<i64>,
     pub livery: Option<BtLivery>,
     pub vehicle_type_id: Option<i64>,
+    pub operator_id: Option<String>,
+    pub operator: Option<TxOperator>,
     pub vehicle_type: Option<BtVehicleType>,
     pub route_id: Option<String>,
     pub route: Option<TxLine>,
@@ -41,5 +45,6 @@ pub struct BusPhotoDetailsUpdate {
     pub fleet: Option<String>,
     pub livery_id: Option<i64>,
     pub vehicle_type_id: Option<i64>,
+    pub operator_id: Option<String>,
     pub route_id: Option<String>,
 }

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS bus_photo_details (
     reg TEXT,
     fleet TEXT,
     livery_id BIGINT REFERENCES bt_liveries(id),
+    operator_id TEXT REFERENCES tx_operators(id),
     vehicle_type_id BIGINT REFERENCES bt_vehicle_types(id),
     route_id TEXT REFERENCES tx_lines(tx_id)
 );
@@ -36,15 +37,7 @@ impl BusPhotoDetailsManager {
     pub async fn get(&self, id: i64) -> sqlx::Result<Option<BusPhotoDetails>> {
         sqlx::query_as::<_, BusPhotoDetails>(
             r#"
-            SELECT
-                id,
-                matched_vehicle_id,
-                override_match,
-                reg,
-                fleet,
-                livery_id,
-                vehicle_type_id,
-                route_id
+            SELECT *
             FROM bus_photo_details
             WHERE id = $1
             "#,
@@ -64,9 +57,10 @@ impl BusPhotoDetailsManager {
                 fleet,
                 livery_id,
                 vehicle_type_id,
-                route_id
+                route_id,
+                operator_id
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING id
             "#,
         )
@@ -77,6 +71,7 @@ impl BusPhotoDetailsManager {
         .bind(details.livery_id)
         .bind(details.vehicle_type_id)
         .bind(&details.route_id)
+            .bind(&details.operator_id)
         .fetch_one(&self.pool)
         .await
     }
@@ -91,8 +86,9 @@ impl BusPhotoDetailsManager {
                 fleet = $4,
                 livery_id = $5,
                 vehicle_type_id = $6,
-                route_id = $7
-            WHERE id = $8
+                route_id = $7,
+                operator_id = $8
+            WHERE id = $9
             "#,
         )
         .bind(update.matched_vehicle_id)
@@ -102,6 +98,7 @@ impl BusPhotoDetailsManager {
         .bind(update.livery_id)
         .bind(update.vehicle_type_id)
         .bind(&update.route_id)
+            .bind(&update.operator_id)
         .bind(id)
         .execute(&self.pool)
         .await?;
@@ -137,6 +134,11 @@ impl BusPhotoDetailsManager {
             None => None,
         };
 
+        let operator = match &details.operator_id {
+            Some(id) => db.tx_operators.get(id).await?,
+            None => None,
+        };
+
         let matched: Option<BtVehicleFilleOut> = match details.matched_vehicle_id {
             Some(id) => match db.vehicles.get(id).await? {
                 Some(vehicle) => BtVehicles::fill_out(db.clone(), vec![vehicle], None)
@@ -159,6 +161,8 @@ impl BusPhotoDetailsManager {
             livery,
             vehicle_type_id: details.vehicle_type_id,
             vehicle_type: vt,
+            operator_id: details.operator_id,
+            operator,
             route_id: details.route_id,
             route,
         })

@@ -6,11 +6,13 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::db::Database;
 use crate::db::resource::model_bus::model_bus::ModelBuses;
+use crate::db::resource::model_bus::model_bus_def::ModelBus;
 use crate::db::resource::model_bus::model_bus_ownership_def::{
     ModelBusOwnership, ModelBusOwnershipFilledOut,
 };
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
+use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_MODEL_BUS_OWNERSHIPS: &str = r#"
 CREATE TABLE IF NOT EXISTS model_bus_ownerships (
@@ -85,157 +87,219 @@ impl ModelBusOwnerships {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
         let offset = query.offset.unwrap_or(0).max(0);
 
-        let mut builder = QueryBuilder::<Postgres>::new(
+        let search = SearchQuery::new(
+            "mbo.*",
             r#"
-            SELECT mbo.*
-            FROM model_bus_ownerships mbo
-            LEFT JOIN model_buses mb ON mb.id = mbo.model_bus_id
-            WHERE TRUE
-            "#,
-        );
+                FROM model_bus_ownerships mbo
+                LEFT JOIN model_buses mb
+                    ON mb.id = mbo.model_bus_id
+                LEFT JOIN bt_vehicles v
+                    ON v.id = mb.vehicle_link
+                LEFT JOIN bt_liveries l
+                    ON l.id = mb.livery_link
+                LEFT JOIN bt_vehicle_types vt
+                    ON vt.id = mb.vehicle_type_link
+                WHERE TRUE
+            "#
+        )
+            .eq("mbo.user_id", query.user_id)
+            .eq("mbo.model_bus_id", query.model_bus_id)
+            .eq("mbo.certificate_number", query.certificate_number)
+            // Model Bus
+            .ilike("mb.product_code", query.product_code.as_deref())
+            .ilike("mb.manufacturer", query.manufacturer.as_deref())
+            .ilike("mb.operator", query.operator.as_deref())
+            .ilike("mb.livery", query.livery.as_deref())
+            .ilike("mb.fleet_number", query.fleet_number.as_deref())
+            .ilike("mb.registration", query.registration.as_deref())
+            .ilike("mb.route_number", query.route_number.as_deref())
+            .ilike("mb.destination", query.destination.as_deref())
+            .ilike("mb.vehicle_type", query.vehicle_type.as_deref())
+            .eq("mb.scale", query.scale)
+            .eq("mb.has_certificate", query.has_certificate)
+            .eq("mb.released", query.released.clone())
+            .search(query.search.as_deref(), [
+                "mb.product_code",
+                "mb.manufacturer",
+                "mb.operator",
+                "mb.livery",
+                "mb.fleet_number",
+                "mb.registration",
+                "mb.route_number",
+                "mb.destination",
+                "mb.vehicle_type",
+                "v.reg",
+                "v.fleet",
+                "l.name",
+                "vt.name"
+            ])
+            .limit(page_length)
+            .offset(Some(offset))
+            ;
 
-        if let Some(value) = query.user_id {
-            builder.push(" AND mbo.user_id = ").push_bind(value);
-        }
 
-        if let Some(value) = query.model_bus_id {
-            builder.push(" AND mbo.model_bus_id = ").push_bind(value);
-        }
+        let mut builder = QueryBuilder::<Postgres>::new("");
 
-        if let Some(value) = query.certificate_number {
-            builder
-                .push(" AND mbo.certificate_number = ")
-                .push_bind(value);
-        }
-
-        if let Some(value) = &query.bought_at {
-            builder.push(" AND mbo.bought_at = ").push_bind(value);
-        }
-
-        // Model bus filters
-        if let Some(value) = &query.product_code {
-            builder
-                .push(" AND mb.product_code ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.manufacturer {
-            builder
-                .push(" AND mb.manufacturer ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = query.scale {
-            builder.push(" AND mb.scale = ").push_bind(value);
-        }
-
-        if let Some(value) = &query.operator {
-            builder
-                .push(" AND mb.operator ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.livery {
-            builder
-                .push(" AND mb.livery ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.fleet_number {
-            builder
-                .push(" AND mb.fleet_number ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.registration {
-            builder
-                .push(" AND mb.registration ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.route_number {
-            builder
-                .push(" AND mb.route_number ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.destination {
-            builder
-                .push(" AND mb.destination ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.vehicle_type {
-            builder
-                .push(" AND mb.vehicle_type ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = query.has_certificate {
-            builder
-                .push(" AND (mb.certificate_max > 0) = ")
-                .push_bind(value);
-        }
-
-        if let Some(value) = &query.released {
-            builder.push(" AND mb.released = ").push_bind(value);
-        }
-
-        // General search across ownership and model bus fields
-        if let Some(value) = &query.search {
-            let search = format!("%{value}%");
-
-            builder.push(
-                r#"
-                AND (
-                    CAST(mbo.certificate_number AS TEXT) ILIKE "#,
-            );
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mbo.bought_at ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.product_code ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.manufacturer ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.operator ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.livery ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.fleet_number ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.registration ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.route_number ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.destination ILIKE ");
-            builder.push_bind(search.clone());
-
-            builder.push(" OR mb.vehicle_type ILIKE ");
-            builder.push_bind(search);
-
-            builder.push(")");
-        }
-
-        builder
-            .push(" ORDER BY mbo.created_at DESC")
-            .push(" LIMIT ")
-            .push_bind(page_length)
-            .push(" OFFSET ")
-            .push_bind(offset);
+        search_query(&mut builder, &search)?;
 
         builder
             .build_query_as::<ModelBusOwnership>()
             .fetch_all(&self.pool)
             .await
+
+        //
+        //
+        // let mut builder = QueryBuilder::<Postgres>::new(
+        //     r#"
+        //     SELECT mbo.*
+        //     FROM model_bus_ownerships mbo
+        //     LEFT JOIN model_buses mb ON mb.id = mbo.model_bus_id
+        //     WHERE TRUE
+        //     "#,
+        // );
+        //
+        // if let Some(value) = query.user_id {
+        //     builder.push(" AND mbo.user_id = ").push_bind(value);
+        // }
+        //
+        // if let Some(value) = query.model_bus_id {
+        //     builder.push(" AND mbo.model_bus_id = ").push_bind(value);
+        // }
+        //
+        // if let Some(value) = query.certificate_number {
+        //     builder
+        //         .push(" AND mbo.certificate_number = ")
+        //         .push_bind(value);
+        // }
+        //
+        // if let Some(value) = &query.bought_at {
+        //     builder.push(" AND mbo.bought_at = ").push_bind(value);
+        // }
+        //
+        // // Model bus filters
+        // if let Some(value) = &query.product_code {
+        //     builder
+        //         .push(" AND mb.product_code ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.manufacturer {
+        //     builder
+        //         .push(" AND mb.manufacturer ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = query.scale {
+        //     builder.push(" AND mb.scale = ").push_bind(value);
+        // }
+        //
+        // if let Some(value) = &query.operator {
+        //     builder
+        //         .push(" AND mb.operator ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.livery {
+        //     builder
+        //         .push(" AND mb.livery ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.fleet_number {
+        //     builder
+        //         .push(" AND mb.fleet_number ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.registration {
+        //     builder
+        //         .push(" AND mb.registration ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.route_number {
+        //     builder
+        //         .push(" AND mb.route_number ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.destination {
+        //     builder
+        //         .push(" AND mb.destination ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = &query.vehicle_type {
+        //     builder
+        //         .push(" AND mb.vehicle_type ILIKE ")
+        //         .push_bind(format!("%{value}%"));
+        // }
+        //
+        // if let Some(value) = query.has_certificate {
+        //     builder
+        //         .push(" AND (mb.certificate_max > 0) = ")
+        //         .push_bind(value);
+        // }
+        //
+        // if let Some(value) = &query.released {
+        //     builder.push(" AND mb.released = ").push_bind(value);
+        // }
+        //
+        // // General search across ownership and model bus fields
+        // if let Some(value) = &query.search {
+        //     let search = format!("%{value}%");
+        //
+        //     builder.push(
+        //         r#"
+        //         AND (
+        //             CAST(mbo.certificate_number AS TEXT) ILIKE "#,
+        //     );
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mbo.bought_at ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.product_code ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.manufacturer ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.operator ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.livery ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.fleet_number ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.registration ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.route_number ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.destination ILIKE ");
+        //     builder.push_bind(search.clone());
+        //
+        //     builder.push(" OR mb.vehicle_type ILIKE ");
+        //     builder.push_bind(search);
+        //
+        //     builder.push(")");
+        // }
+        //
+        // builder
+        //     .push(" ORDER BY mbo.created_at DESC")
+        //     .push(" LIMIT ")
+        //     .push_bind(page_length)
+        //     .push(" OFFSET ")
+        //     .push_bind(offset);
+        //
+        // builder
+        //     .build_query_as::<ModelBusOwnership>()
+        //     .fetch_all(&self.pool)
+        //     .await
     }
 
     pub async fn create(&self, ownership: &ModelBusOwnership) -> Result<i64, sqlx::Error> {

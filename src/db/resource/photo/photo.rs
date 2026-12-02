@@ -258,7 +258,7 @@ impl Photos {
             )
             .eq("bd.matched_vehicle_id", query.bd_vehicle_id)
             .eq("bd.route_id", query.bd_route.clone())
-            .eq("v.operator_id", query.bd_operator_id.clone())
+            .eq_or(query.bd_operator_id.clone(), &["v.operator_id", "bd.operator_id"])
             .null_check(
                 query.bd_has_matched_vehicle.is_some(),
                 "bd.matched_vehicle_id",
@@ -731,6 +731,7 @@ impl Photos {
                 fleet: None,
                 livery_id: None,
                 vehicle_type_id: None,
+                operator_id: None,
                 route_id: None,
             })
             .await?;

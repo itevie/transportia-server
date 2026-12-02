@@ -56,7 +56,7 @@ pub async fn fetch_bustimes_resources(db: Arc<Database>) -> Result<(), Box<dyn s
         db.last_fetches.set(LastFetch::BtLiveries).await?;
     }
 
-    if has_passed(last_fetches.bt_vehicle_types, TimeDelta::days(4))? == true {
+    if has_passed(last_fetches.bt_vehicle_types, TimeDelta::days(3))? == true {
         let vehicle_types = fetch_all_pages::<BtVehicleType>(
             &client,
             "https://bustimes.org/api/vehicletypes?limit=10000",

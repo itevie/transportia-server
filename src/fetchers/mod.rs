@@ -21,12 +21,12 @@ pub async fn run_all(db: Arc<Database>) {
     transxchange::fetcher::fetch_transxchange(db.clone()).await;
     // models::fetcher::fetch_model_bus_listings(db.clone(), last_fetches).await;
 
-    // match bustimes::fetch_bustimes_resources(db.clone()).await {
-    //     Ok(_) => (),
-    //     Err(err) => {
-    //         eprintln!("{:#?}", err);
-    //     }
-    // }
+    match bustimes::fetch_bustimes_resources(db.clone()).await {
+        Ok(_) => (),
+        Err(err) => {
+            eprintln!("{:#?}", err);
+        }
+    }
 
     match load_train_database(db.clone()).await {
         Ok(_) => (),

@@ -1,5 +1,5 @@
 use crate::db::resource::photo::photo::{PhotoQuery, Photos};
-use crate::db::resource::photo::photo_def::PhotoFilledOut;
+use crate::db::resource::photo::photo_def::{PhotoFilledOut, PhotoType};
 use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{QueryRatelimit, RateLimit, SearchRatelimit};
@@ -9,6 +9,14 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use serde::Serialize;
+use utoipa::ToSchema;
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PhotoNavigation {
+    pub previous_id: Option<i64>,
+    pub next_id: Option<i64>,
+}
 
 #[utoipa::path(
     get,
@@ -52,6 +60,57 @@ pub async fn query_photos(
     };
 
     Ok(Json(response))
+}
+
+#[utoipa::path(
+    get,
+    path = "/photos/{photo_type}/{id}/navigation",
+    tag = "Photos",
+    summary = "Get previous and next photos",
+    params(
+        ("photo_type" = PhotoType, Path, description = "Photo type"),
+        ("id" = i64, Path, description = "Photo ID")
+    ),
+    responses(
+        (
+            status = 200,
+            description = "Previous and next photo IDs",
+            body = PhotoNavigation
+        ),
+        (
+            status = 404,
+            description = "Photo not found"
+        ),
+        (
+            status = 500,
+            description = "Internal server error"
+        )
+    )
+)]
+pub async fn get_photo_navigation(
+    State(state): State<HttpState>,
+    Path((photo_type, id)): Path<(PhotoType, i64)>,
+) -> Result<Json<PhotoNavigation>, ApiError> {
+    let author_id = state
+        .db
+        .photos
+        .get(id)
+        .await
+        .map_err(|err| ApiError::GenericServerError(err.to_string()))?
+        .ok_or_else(|| ApiError::NotFound("Photo not found".to_string()))?
+        .author_id;
+
+    let (previous_id, next_id) = state
+        .db
+        .photos
+        .get_prev_next(id, author_id, photo_type)
+        .await
+        .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+    Ok(Json(PhotoNavigation {
+        previous_id,
+        next_id,
+    }))
 }
 
 #[utoipa::path(

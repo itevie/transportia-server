@@ -160,6 +160,36 @@ impl Photos {
         row.map(Photo::try_from).transpose()
     }
 
+    pub async fn get_prev_next(
+        &self,
+        current_photo_id: i64,
+        author_id: i64,
+        photo_type: PhotoType,
+    ) -> Result<(Option<i64>, Option<i64>), sqlx::Error> {
+        sqlx::query_as(
+            r#"
+        SELECT
+            previous_id,
+            next_id
+        FROM (
+            SELECT
+                id,
+                LAG(id) OVER (ORDER BY id) AS previous_id,
+                LEAD(id) OVER (ORDER BY id) AS next_id
+            FROM photos
+            WHERE author_id = $1
+                AND photo_type = $2
+        ) p
+        WHERE id = $3
+        "#,
+        )
+            .bind(author_id)
+            .bind(photo_type as i64)
+            .bind(current_photo_id)
+            .fetch_one(&self.pool)
+            .await
+    }
+
     pub async fn get_by_filename(
         &self,
         file_name: String,

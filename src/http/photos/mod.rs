@@ -29,6 +29,10 @@ pub fn routes() -> Router<HttpState> {
             axum::routing::patch(manage::update_photo_type),
         )
         .route(
+            "/photos/{photo_type}/{id}/navigation",
+            axum::routing::get(query::get_photo_navigation),
+        )
+        .route(
             "/photos/{id}/image",
             axum::routing::get(image::get_photo_image),
         )

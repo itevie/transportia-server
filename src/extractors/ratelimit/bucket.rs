@@ -66,7 +66,7 @@ impl RateLimitBucket {
             },
 
             Self::Upload => RateLimitConfig {
-                max_requests: 60,
+                max_requests: 200,
                 window: Duration::from_secs(3600),
             },
             Self::Media => RateLimitConfig {

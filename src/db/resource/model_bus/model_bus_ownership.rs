@@ -426,7 +426,7 @@ impl ModelBusOwnerships {
                     mbd_released: None,
                     mbd_model_id: Some(model_bus.id),
                     mbd_has_matched_model: None,
-                    mbd_owner_id: user_id,
+                    mbd_owner_id: Some(model.user_id),
                     page_length: None,
                     offset: None,
                     order_by: None,

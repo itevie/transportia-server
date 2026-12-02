@@ -385,7 +385,7 @@ impl ModelBusOwnerships {
                 .ok_or(sqlx::Error::RowNotFound)?;
 
             let mut model_bus_results =
-                ModelBuses::fill_out(db.clone(), vec![model_bus], user_id).await?;
+                ModelBuses::fill_out(db.clone(), vec![model_bus.clone()], user_id).await?;
 
             let model_bus_f = model_bus_results.pop().ok_or(sqlx::Error::RowNotFound)?;
 
@@ -424,9 +424,9 @@ impl ModelBusOwnerships {
                     mbd_vehicle_type: None,
                     mbd_has_certificate: None,
                     mbd_released: None,
-                    mbd_model_id: Some(model.id),
+                    mbd_model_id: Some(model_bus.id),
                     mbd_has_matched_model: None,
-                    mbd_owner_id: None,
+                    mbd_owner_id: user_id,
                     page_length: None,
                     offset: None,
                     order_by: None,

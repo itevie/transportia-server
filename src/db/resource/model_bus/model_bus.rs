@@ -106,6 +106,10 @@ impl ModelBuses {
                 FROM model_buses mb
                 LEFT JOIN bt_vehicles v
                     ON v.id = mb.vehicle_link
+                LEFT JOIN bt_liveries l
+                    ON l.id = mb.livery_link
+                LEFT JOIN bt_vehicle_types vt
+                    ON vt.id = mb.vehicle_type_link
                 WHERE TRUE
             "#,
         )

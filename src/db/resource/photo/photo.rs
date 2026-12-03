@@ -311,6 +311,8 @@ impl Photos {
 
         search_query(&mut builder, &search)?;
 
+        println!("{:?}", builder.sql());
+
         let results = builder
             .build_query_as::<PhotoSearchResult>()
             .fetch_all(&self.pool)

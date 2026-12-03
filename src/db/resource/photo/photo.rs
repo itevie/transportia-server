@@ -18,6 +18,7 @@ use crate::db::resource::photo::train_photo_details::TrainPhotoDetailsManager;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetails;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
+use crate::util::phash::hamming_distance;
 
 pub static SQL_PHOTOS: &str = r#"
 CREATE TABLE IF NOT EXISTS photos (
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS photos (
     title TEXT NOT NULL,
     description TEXT,
     exif JSONB,
+    phash BYTEA,
     created_at TEXT NOT NULL
 );
 "#;
@@ -112,6 +114,7 @@ struct PhotoRow {
     title: String,
     description: Option<String>,
     created_at: String,
+    phash: Option<Vec<u8>>,
     exif: Option<sqlx::types::Json<serde_json::Value>>,
 }
 
@@ -129,6 +132,7 @@ impl TryFrom<PhotoRow> for Photo {
             uploaded_id: row.uploaded_id,
             title: row.title,
             description: row.description,
+            phash: row.phash,
             exif: row.exif,
             created_at: row.created_at,
         })
@@ -538,9 +542,10 @@ impl Photos {
                 title,
                 description,
                 created_at,
-                exif
+                exif,
+                phash
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             RETURNING id
             "#,
         )
@@ -554,6 +559,7 @@ impl Photos {
         .bind(&photo.description)
         .bind(&photo.created_at)
         .bind(&photo.exif)
+            .bind(&photo.phash)
         .fetch_one(&self.pool)
         .await;
 
@@ -571,6 +577,33 @@ impl Photos {
         Ok(created_photo)
     }
 
+    pub async fn find_similar_photos(
+        &self,
+        hash: &[u8],
+        threshold: u32,
+    ) -> anyhow::Result<Option<(i64, u32)>> {
+        let photos = sqlx::query_as::<_, (i64, Vec<u8>)>(
+            r#"
+        SELECT id, phash
+        FROM photos
+        WHERE phash IS NOT NULL
+        "#
+        )
+            .fetch_all(&self.pool)
+            .await?;
+
+        let result = photos
+            .into_iter()
+            .filter_map(|(id, existing_hash)| {
+                let distance = hamming_distance(hash, &existing_hash)?;
+
+                (distance <= threshold).then_some((id, distance))
+            })
+            .min_by_key(|(_, distance)| *distance);
+
+        Ok(result)
+    }
+
     pub async fn update(&self, photo: &Photo) -> sqlx::Result<()> {
         sqlx::query(
             r#"
@@ -585,8 +618,9 @@ impl Photos {
                 title = $7,
                 description = $8,
                 created_at = $9,
-                exif = $10
-            WHERE id = $11
+                exif = $10,
+                phash = $11
+            WHERE id = $12
             "#,
         )
         .bind(photo.author_id)
@@ -599,6 +633,7 @@ impl Photos {
         .bind(&photo.description)
         .bind(&photo.created_at)
         .bind(&photo.exif)
+            .bind(&photo.phash)
         .bind(photo.id)
         .execute(&self.pool)
         .await?;

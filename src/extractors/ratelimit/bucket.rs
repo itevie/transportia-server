@@ -56,12 +56,12 @@ impl RateLimitBucket {
                 window: Duration::from_secs(60),
             },
             Self::Query => RateLimitConfig {
-                max_requests: 120,
+                max_requests: 240,
                 window: Duration::from_secs(60),
             },
 
             Self::Search => RateLimitConfig {
-                max_requests: 60,
+                max_requests: 120,
                 window: Duration::from_secs(60),
             },
 

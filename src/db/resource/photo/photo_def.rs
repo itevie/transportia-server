@@ -60,6 +60,7 @@ pub struct Photo {
     pub uploaded_id: String,
     pub title: String,
     pub description: Option<String>,
+    pub phash: Option<Vec<u8>>,
 
     #[schema(value_type = Option<serde_json::Value>)]
     pub exif: Option<sqlx::types::Json<serde_json::Value>>,

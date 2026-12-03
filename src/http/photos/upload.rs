@@ -14,6 +14,7 @@ use axum::{Json, extract::Multipart};
 use serde::Deserialize;
 use std::collections::HashMap;
 use utoipa::{IntoParams, ToSchema};
+use crate::util::phash::generate_phash;
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct UploadDetails {
@@ -96,7 +97,7 @@ pub async fn upload_image(
             .put_object()
             .bucket(std::env::var("R2_BUCKET").unwrap())
             .key(&key)
-            .body(ByteStream::from(data))
+            .body(ByteStream::from(data.clone()))
             .content_type("image/webp")
             .send()
             .await
@@ -116,6 +117,10 @@ pub async fn upload_image(
                 title: "".to_string(),
                 description: None,
                 exif: exif.map(sqlx::types::Json),
+                phash: Some(
+                    generate_phash(&data.clone())
+                        .map_err(|err| ApiError::GenericServerError(err.to_string()))?,
+                ),
                 created_at: chrono::Utc::now().to_rfc3339(),
             })
             .await
@@ -130,20 +135,30 @@ pub async fn upload_image(
     Ok((StatusCode::OK, Json(filled_out)).into_response())
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum CheckFilenamesRequest {
+    Filenames(Vec<String>),
+    Detailed {
+        filenames: Vec<String>,
+        #[serde(default)]
+        hashes: HashMap<String, Vec<u8>>,
+    },
+}
+
 #[utoipa::path(
     post,
     tag = "Photos",
     path = "/photos/check-filenames",
     request_body(
-        content = Vec<String>,
         content_type = "application/json",
-        description = "List of file names to check for existing files."
+        description = "List of filenames, optionally including perceptual hashes."
     ),
-    summary = "Check if photo file names already exist",
+    summary = "Check existing photo filenames and similar images",
     responses(
         (
             status = 200,
-            description = "File name existence results",
+            description = "Filename and image similarity results",
             body = Object
         ),
         (
@@ -163,8 +178,17 @@ pub async fn check_filenames(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
     _ratelimit: RateLimit<SearchRatelimit>,
-    Json(filenames): Json<Vec<String>>,
+    Json(request): Json<CheckFilenamesRequest>,
 ) -> Result<Response, ApiError> {
+    let (filenames, hashes) = match request {
+        CheckFilenamesRequest::Filenames(filenames) => {
+            (filenames, HashMap::new())
+        }
+        CheckFilenamesRequest::Detailed { filenames, hashes } => {
+            (filenames, hashes)
+        }
+    };
+
     let mut matching = HashMap::new();
 
     for file_name in filenames {
@@ -174,8 +198,28 @@ pub async fn check_filenames(
             .get_by_filename(file_name.clone(), user_id)
             .await?;
 
-        if let Some(_) = photo {
-            matching.insert(file_name, photo);
+        let similar = if let Some(hash) = hashes.get(&file_name) {
+            state.db.photos
+                .find_similar_photos(hash, 10)
+                .await
+                .map_err(|err| ApiError::GenericServerError(err.to_string()))?
+        } else {
+            None
+        };
+
+        if photo.is_some() || similar.is_some() {
+            matching.insert(
+                file_name,
+                serde_json::json!({
+                    "filename_match": photo,
+                    "similar_photo": similar.map(|(id, distance)| {
+                        serde_json::json!({
+                            "id": id,
+                            "distance": distance
+                        })
+                    })
+                }),
+            );
         }
     }
 

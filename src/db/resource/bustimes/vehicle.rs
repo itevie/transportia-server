@@ -125,6 +125,7 @@ impl BtVehicles {
         &self,
         query: &BtVehicleQuery,
     ) -> sqlx::Result<PaginatedResponse<BtVehicle>> {
+        println!("Start {:?}", query.search);
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
         let allowed_unique = ALLOWED_UNIQUE_FILTERS.get("vehicles").unwrap();
@@ -199,6 +200,8 @@ impl BtVehicles {
             .first()
             .map(|result| result.total_count)
             .unwrap_or(0);
+
+        println!("End {:?}", query.search);
 
         Ok(PaginatedResponse {
             current_page: query.offset.unwrap_or(0) / page_length + 1,

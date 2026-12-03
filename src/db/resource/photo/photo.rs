@@ -229,7 +229,7 @@ impl Photos {
             LEFT JOIN bt_vehicle_types vt
                 ON vt.id = v.vehicle_type_id
             LEFT JOIN bt_liveries vl
-                ON vt.id = v.livery_id
+                ON vl.id = v.livery_id
             LEFT JOIN train_photo_details td
                 ON td.id = p.obj_details_id
                 AND p.photo_type = 2

@@ -135,30 +135,21 @@ pub async fn upload_image(
     Ok((StatusCode::OK, Json(filled_out)).into_response())
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(untagged)]
-pub enum CheckFilenamesRequest {
-    Filenames(Vec<String>),
-    Detailed {
-        filenames: Vec<String>,
-        #[serde(default)]
-        hashes: HashMap<String, Vec<u8>>,
-    },
-}
 
 #[utoipa::path(
     post,
     tag = "Photos",
     path = "/photos/check-filenames",
     request_body(
+        content = Vec<String>,
         content_type = "application/json",
-        description = "List of filenames, optionally including perceptual hashes."
+        description = "List of file names to check for existing files."
     ),
-    summary = "Check existing photo filenames and similar images",
+    summary = "Check if photo file names already exist",
     responses(
         (
             status = 200,
-            description = "Filename and image similarity results",
+            description = "File name existence results",
             body = Object
         ),
         (
@@ -178,17 +169,8 @@ pub async fn check_filenames(
     State(state): State<HttpState>,
     AuthUser { user_id }: AuthUser,
     _ratelimit: RateLimit<SearchRatelimit>,
-    Json(request): Json<CheckFilenamesRequest>,
+    Json(filenames): Json<Vec<String>>,
 ) -> Result<Response, ApiError> {
-    let (filenames, hashes) = match request {
-        CheckFilenamesRequest::Filenames(filenames) => {
-            (filenames, HashMap::new())
-        }
-        CheckFilenamesRequest::Detailed { filenames, hashes } => {
-            (filenames, hashes)
-        }
-    };
-
     let mut matching = HashMap::new();
 
     for file_name in filenames {
@@ -198,28 +180,8 @@ pub async fn check_filenames(
             .get_by_filename(file_name.clone(), user_id)
             .await?;
 
-        let similar = if let Some(hash) = hashes.get(&file_name) {
-            state.db.photos
-                .find_similar_photos(hash, 10)
-                .await
-                .map_err(|err| ApiError::GenericServerError(err.to_string()))?
-        } else {
-            None
-        };
-
-        if photo.is_some() || similar.is_some() {
-            matching.insert(
-                file_name,
-                serde_json::json!({
-                    "filename_match": photo,
-                    "similar_photo": similar.map(|(id, distance)| {
-                        serde_json::json!({
-                            "id": id,
-                            "distance": distance
-                        })
-                    })
-                }),
-            );
+        if let Some(_) = photo {
+            matching.insert(file_name, photo);
         }
     }
 

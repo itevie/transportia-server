@@ -563,6 +563,8 @@ impl Photos {
         .fetch_one(&self.pool)
         .await;
 
+        println!("Photo Created: {:?}", result);
+
         let id = match result {
             Ok(id) => id,
             Err(err) => {
@@ -577,32 +579,32 @@ impl Photos {
         Ok(created_photo)
     }
 
-    pub async fn find_similar_photos(
-        &self,
-        hash: &[u8],
-        threshold: u32,
-    ) -> anyhow::Result<Option<(i64, u32)>> {
-        let photos = sqlx::query_as::<_, (i64, Vec<u8>)>(
-            r#"
-        SELECT id, phash
-        FROM photos
-        WHERE phash IS NOT NULL
-        "#
-        )
-            .fetch_all(&self.pool)
-            .await?;
-
-        let result = photos
-            .into_iter()
-            .filter_map(|(id, existing_hash)| {
-                let distance = hamming_distance(hash, &existing_hash)?;
-
-                (distance <= threshold).then_some((id, distance))
-            })
-            .min_by_key(|(_, distance)| *distance);
-
-        Ok(result)
-    }
+    // pub async fn find_similar_photos(
+    //     &self,
+    //     hash: &[u8],
+    //     threshold: u32,
+    // ) -> anyhow::Result<Option<(i64, u32)>> {
+    //     let photos = sqlx::query_as::<_, (i64, Vec<u8>)>(
+    //         r#"
+    //     SELECT id, phash
+    //     FROM photos
+    //     WHERE phash IS NOT NULL
+    //     "#
+    //     )
+    //         .fetch_all(&self.pool)
+    //         .await?;
+    //
+    //     let result = photos
+    //         .into_iter()
+    //         .filter_map(|(id, existing_hash)| {
+    //             let distance = hamming_distance(hash, &existing_hash)?;
+    //
+    //             (distance <= threshold).then_some((id, distance))
+    //         })
+    //         .min_by_key(|(_, distance)| *distance);
+    //
+    //     Ok(result)
+    // }
 
     pub async fn update(&self, photo: &Photo) -> sqlx::Result<()> {
         sqlx::query(

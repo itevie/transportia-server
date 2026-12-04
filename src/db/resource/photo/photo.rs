@@ -18,6 +18,7 @@ use crate::db::resource::photo::train_photo_details::TrainPhotoDetailsManager;
 use crate::db::resource::photo::train_photo_details_def::TrainPhotoDetails;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
+use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
 use crate::util::phash::hamming_distance;
 
 pub static SQL_PHOTOS: &str = r#"
@@ -91,6 +92,8 @@ pub struct PhotoQuery {
     pub mbd_model_id: Option<i64>,
     pub mbd_has_matched_model: Option<bool>,
     pub mbd_owner_id: Option<i64>,
+
+    pub unique: Option<String>,
 
     // Pagination
     pub page_length: Option<i64>,
@@ -218,6 +221,8 @@ impl Photos {
     pub async fn search_new(&self, query: &PhotoQuery) -> sqlx::Result<PaginatedResponse<Photo>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
+        let allowed_unique = ALLOWED_UNIQUE_FILTERS.get("photos").unwrap();
+
         let mut search = SearchQuery::new(
             "p.*, COUNT(*) OVER() AS total_count",
             " FROM photos p
@@ -242,6 +247,11 @@ impl Photos {
                 ON mb.id = mbd.matched_model_id
             WHERE TRUE",
         );
+
+        if let Some(unique) = query.unique.as_deref() {
+            println!("{}", unique);
+            search = search.distinct(unique, &allowed_unique);
+        }
 
         search = search
             .eq("p.id", query.id)
@@ -273,7 +283,7 @@ impl Photos {
             .eq_or(query.td_livery_id, &["td.livery_id", "t.livery_id"])
             .eq_or(
                 query.td_class_id,
-                &["td.vehicle_type_id", "t.vehicle_type_id"],
+                &["td.class_id", "t.class_id"],
             )
             .eq_or(query.td_operator_id, &["td.operator_id", "t.operator_id"])
             .eq("td.matched_vehicle_id", query.td_vehicle_id)

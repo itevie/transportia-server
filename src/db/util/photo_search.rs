@@ -41,6 +41,7 @@ impl Photos {
             mbd_model_id: None,
             mbd_has_matched_model: None,
             mbd_owner_id: None,
+            unique: None,
             page_length: None,
             offset: None,
             order_by: None,

@@ -25,6 +25,7 @@ pub struct BtVehicle {
     pub training_vehicle: bool,
     pub demonstrator: bool,
     pub open_top: bool,
+    pub source: String,
     pub comment_thread: Option<i64>,
 }
 
@@ -50,6 +51,7 @@ pub struct BtVehicleFilleOut {
     pub demonstrator: bool,
     pub open_top: bool,
     pub photo: Option<Photo>,
+    pub source: String,
     pub comment_thread: Option<i64>,
 
     pub is_favourited: Option<bool>,

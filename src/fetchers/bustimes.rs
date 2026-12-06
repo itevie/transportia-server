@@ -99,6 +99,7 @@ pub async fn fetch_bustimes_resources(db: Arc<Database>) -> Result<(), Box<dyn s
                     training_vehicle: false,
                     demonstrator: false,
                     open_top: false,
+                    source: "bustimes.org".to_string(),
                     comment_thread: None,
                 })
                 .await?;

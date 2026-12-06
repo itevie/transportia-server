@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS bt_vehicles (
     training_vehicle BOOLEAN NOT NULL DEFAULT FALSE,
     open_top BOOLEAN NOT NULL DEFAULT FALSE,
     demonstrator BOOLEAN NOT NULL DEFAULT FALSE,
+    source TEXT NOT NULL DEFAULT 'bustimes.org',
     comment_thread BIGINT REFERENCES comment_threads(id)
 )
 "#;
@@ -227,11 +228,12 @@ impl BtVehicles {
                 training_vehicle,
                 demonstrator,
                 open_top,
-                comment_thread
+                comment_thread,
+                source
             )
             VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8, $9,
-                $10, $11, $12, $13, $14, $15, $16, $17
+                $10, $11, $12, $13, $14, $15, $16, $17, $18
             )
             "#,
         )
@@ -252,6 +254,7 @@ impl BtVehicles {
         .bind(vehicle.demonstrator)
         .bind(vehicle.open_top)
         .bind(vehicle.comment_thread)
+            .bind(&vehicle.source)
         .execute(&self.pool)
         .await?;
 
@@ -278,11 +281,12 @@ impl BtVehicles {
                 training_vehicle,
                 demonstrator,
                 open_top,
-                comment_thread
+                comment_thread,
+                source
             )
             VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8, $9,
-                $10, $11, $12, $13, $14, $15, $16, $17
+                $10, $11, $12, $13, $14, $15, $16, $17, $18
             )
             ON CONFLICT(id) DO UPDATE SET
                 slug = EXCLUDED.slug,
@@ -300,7 +304,8 @@ impl BtVehicles {
                 training_vehicle = EXCLUDED.training_vehicle,
                 demonstrator = EXCLUDED.demonstrator,
                 open_top = EXCLUDED.open_top,
-                comment_thread = EXCLUDED.comment_thread
+                comment_thread = EXCLUDED.comment_thread,
+                source = EXCLUDED.source
             "#,
         )
         .bind(vehicle.id)
@@ -320,6 +325,7 @@ impl BtVehicles {
         .bind(vehicle.demonstrator)
         .bind(vehicle.open_top)
         .bind(vehicle.comment_thread)
+            .bind(&vehicle.source)
         .execute(&self.pool)
         .await?;
 
@@ -343,11 +349,12 @@ impl BtVehicles {
                 garage_id,
                 name,
                 notes,
-                withdrawn
+                withdrawn,
+                source
             )
             VALUES (
                 $1, $2, $3, $4, $5, $6, $7,
-                $8, $9, $10, $11, $12, $13
+                $8, $9, $10, $11, $12, $13, $14
             )
             ON CONFLICT(id) DO UPDATE SET
                 slug = EXCLUDED.slug,
@@ -377,6 +384,7 @@ impl BtVehicles {
         .bind(&vehicle.name)
         .bind(&vehicle.notes)
         .bind(vehicle.withdrawn)
+            .bind("bustimes.org")
         .execute(&self.pool)
         .await?;
 
@@ -490,6 +498,7 @@ impl BtVehicles {
                 demonstrator: vehicle.demonstrator,
                 open_top: vehicle.open_top,
                 photo: photos.first().cloned(),
+                source: vehicle.source,
                 is_favourited: user_id.map(|_| favourite.is_some()),
                 comment_thread: vehicle.comment_thread,
             });

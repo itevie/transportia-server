@@ -1,6 +1,6 @@
 use crate::auth::quick::is_trusted_user;
 use crate::db::resource::bustimes::vehicle::{BtVehicleQuery, BtVehicles};
-use crate::db::resource::bustimes::vehicle_def::BtVehicleFilleOut;
+use crate::db::resource::bustimes::vehicle_def::{BtVehicle, BtVehicleFilleOut};
 use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
@@ -13,6 +13,12 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
+use crate::db::resource::bustimes::livery_def::BtLivery;
+use crate::db::resource::bustimes::vehicle_type_def::BtVehicleType;
+use crate::db::resource::model_bus::model_bus_def::ModelBus;
+use crate::db::resource::photo::photo_def::Photo;
+use crate::db::resource::transxchange::operator_def::TxOperator;
+use crate::http::model_buses::resource::{ModelBusCreateRequest, IdResponse};
 
 #[utoipa::path(
     get,
@@ -109,9 +115,9 @@ pub struct BtVehicleUpdateQuery {
 
 #[utoipa::path(
     patch,
-    path = "/vehicles/{id}",
+    path = "/vehicles/{id}/bustimes",
     tag = "Bustimes",
-    summary = "Update a vehicle",
+    summary = "Update a vehicle from bustimes.org",
     params(
         ("id" = i64, Path, description = "Vehicle ID")
     ),
@@ -175,6 +181,65 @@ pub async fn update_vehicle(
         .db
         .vehicles
         .upsert(&vehicle)
+        .await
+        .map_err(|err| ApiError::Database(err.to_string()))?;
+
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct VehicleCreateRequest {
+    pub fleet: String,
+    pub reg: String,
+    pub previous_reg: Option<String>,
+    pub vehicle_type_id: Option<i64>,
+    pub vehicle_type: Option<BtVehicleType>,
+    pub livery_id: Option<i64>,
+    pub livery: Option<BtLivery>,
+    pub branding: String,
+    pub operator_id: String,
+    pub operator: Option<TxOperator>,
+    pub garage_id: Option<String>,
+    pub name: String,
+    pub notes: String,
+    pub withdrawn: bool,
+    pub training_vehicle: bool,
+    pub demonstrator: bool,
+    pub open_top: bool,
+}
+
+pub async fn create_vehicle(
+    State(state): State<HttpState>,
+    AuthUser { user_id }: AuthUser,
+    Json(body): Json<VehicleCreateRequest>,
+) -> Result<Response, ApiError> {
+    is_trusted_user(state.db.clone(), user_id).await?;
+
+    let vehicle = BtVehicle {
+        id: 0,
+        slug: "missing".to_string(),
+        fleet: body.fleet,
+        reg: body.reg,
+        previous_reg: body.previous_reg.unwrap_or("".to_string()),
+        vehicle_type_id: body.vehicle_type_id,
+        livery_id: body.livery_id,
+        branding: body.branding,
+        operator_id: body.operator_id,
+        garage_id: body.garage_id,
+        name: body.name,
+        notes: body.notes,
+        withdrawn: body.withdrawn,
+        training_vehicle: body.training_vehicle,
+        demonstrator: body.demonstrator,
+        open_top: body.open_top,
+        source: "transportia".to_string(),
+        comment_thread: None,
+    };
+
+     state
+        .db
+        .vehicles
+        .create(&vehicle)
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 

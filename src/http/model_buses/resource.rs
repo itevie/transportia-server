@@ -73,7 +73,7 @@ pub struct ModelBusUpdateRequest {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-pub struct ModelBusCreateResponse {
+pub struct IdResponse {
     pub id: i64,
 }
 
@@ -231,7 +231,7 @@ pub async fn get_model_bus(
         (
             status = 201,
             description = "Model bus created successfully",
-            body = ModelBusCreateResponse
+            body = IdResponse
         ),
         (
             status = 401,
@@ -299,7 +299,7 @@ pub async fn create_model_bus(
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    Ok((StatusCode::CREATED, Json(ModelBusCreateResponse { id })).into_response())
+    Ok((StatusCode::CREATED, Json(IdResponse { id })).into_response())
 }
 
 #[utoipa::path(

@@ -20,7 +20,7 @@ pub fn routes() -> Router<HttpState> {
         .route("/vehicles", axum::routing::get(vehicles::search_vehicles))
         .route("/vehicles/{id}", axum::routing::get(vehicles::get_vehicle))
         .route(
-            "/vehicles/{id}",
+            "/vehicles/{id}/bustimes",
             axum::routing::patch(vehicles::update_vehicle),
         )
 }

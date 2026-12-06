@@ -232,3 +232,18 @@ CREATE TABLE IF NOT EXISTS photo_linked_objects (
     description TEXT,
     created_at TEXT NOT NULL
 );
+
+# Posts
+CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    author_id INTEGER REFERENCES users(id) NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS post_photos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER REFERENCES posts(id),
+    photo_id INTEGER REFERENCES photos(id)
+);

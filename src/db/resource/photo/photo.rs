@@ -167,6 +167,40 @@ impl Photos {
         row.map(Photo::try_from).transpose()
     }
 
+
+    pub async fn get_similar(
+        &self,
+        phash: &[u8],
+        threshold: i32,
+    ) -> sqlx::Result<Option<Photo>> {
+        let row = sqlx::query_as::<_, PhotoRow>(
+            r#"
+        SELECT p.*
+        FROM photos p
+        CROSS JOIN LATERAL (
+            SELECT SUM(
+                bit_count(
+                    (get_byte(p.phash, i) # get_byte($1, i))::bit(8)
+                )
+            )::INTEGER AS distance
+            FROM generate_series(0, 7) AS i
+        ) d
+        WHERE octet_length(p.phash) = 8
+          AND octet_length($1::bytea) = 8
+          AND d.distance <= $2
+        ORDER BY d.distance ASC
+        LIMIT 1
+        "#,
+        )
+            .bind(phash)
+            .bind(threshold)
+            .fetch_optional(&self.pool)
+            .await?;
+
+        row.map(Photo::try_from).transpose()
+    }
+
+
     pub async fn get_prev_next(
         &self,
         current_photo_id: i64,

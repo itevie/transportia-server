@@ -46,6 +46,8 @@ use crate::db::resource::transxchange::operator::{SQL_TX_OPERATOR, TxOperators};
 use crate::db::resource::user::{SQL_USER, Users};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
+use crate::db::resource::transxchange::operator_def::TxOperator;
+use crate::db::util::operator_groups::{make_operator_group_code, make_operator_group_name, OPERATOR_GROUPS};
 
 #[derive(Clone)]
 pub struct Database {
@@ -167,6 +169,17 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
         tram_announcement_audios: TramAnnouncementAudios::new(pool.clone()),
         model_bus_photo_details: ModelBusPhotoDetailsManager::new(pool.clone()),
     };
+
+    for operator_group in OPERATOR_GROUPS.iter() {
+        db.tx_operators.upsert(&TxOperator {
+            id: make_operator_group_code(operator_group.short.clone()),
+            national_code: Some(make_operator_group_code(operator_group.short.clone())),
+            code: Some(make_operator_group_code(operator_group.short.clone())),
+            short_name: make_operator_group_name(operator_group.name.clone()),
+            licence_number: None,
+            comment_thread: None,
+        }).await?;
+    }
 
     Ok(db)
 }

@@ -11,6 +11,7 @@ use crate::db::resource::bustimes::vehicle_def::{
 use crate::db::resource::favourite::favourite_def::FavouriteType;
 use crate::db::resource::photo::photo::{PhotoQuery, Photos};
 use crate::db::resource::photo::photo_def::PhotoType;
+use crate::db::util::operator_groups::check_operator_group;
 use crate::db::util::pagination::PaginatedResponse;
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use crate::db::util::unique_macro::ALLOWED_UNIQUE_FILTERS;
@@ -146,6 +147,17 @@ impl BtVehicles {
             search = search.distinct(unique, &allowed_unique);
         }
 
+        // TODO:
+        // Make a function for operators for the .eq_or
+        // For example:
+        // .eq_or("v.operator", check_operator_group(query.operator_id)?)
+        // If None it returns Ok(None)
+        // If BNSM it returns Ok([bnsm]);
+        // If Bee Network it returns Ok([BNSM, BNFM, BNML, ...])
+
+        // Store like
+        // { id: "TRANSPORTIA_GROUP_BEENETWORK", name: "Group: Bee Network", operators: [...]}
+        // It will auto add to the database where needed
         let search = search
             .ilike("v.slug", query.slug.as_deref())
             .ilike("v.fleet", query.fleet.as_deref())
@@ -154,7 +166,7 @@ impl BtVehicles {
             .ilike("v.name", query.name.as_deref())
             .eq("v.vehicle_type_id", query.vehicle_type_id)
             .eq("v.livery_id", query.livery_id)
-            .eq("v.operator_id", query.operator_id.clone())
+            .eq_any("v.operator_id", check_operator_group(query.operator_id.clone()))
             .eq("v.withdrawn", query.withdrawn)
             .eq("vt.electric", query.electric)
             .eq("vt.double_decker", query.double_decker)
@@ -190,6 +202,8 @@ impl BtVehicles {
         let mut builder = QueryBuilder::<Postgres>::new("");
 
         search_query(&mut builder, &search)?;
+
+        println!("{:?}", builder.sql());
 
         let results = builder
             .build_query_as::<BtVehicleSearchResult>()

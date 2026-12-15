@@ -1,5 +1,7 @@
 use axum::http::StatusCode;
+use axum::Json;
 use axum::response::{IntoResponse, Response};
+use crate::db::resource::photo::photo_def::Photo;
 
 #[derive(Debug)]
 pub enum ApiError {
@@ -15,6 +17,7 @@ pub enum ApiError {
     NotFound(String),
     UploadedNonImage,
     Unauthorized(String),
+    PotentialDuplicatePhoto(Photo),
     ValidationError(String),
 }
 
@@ -44,6 +47,11 @@ impl IntoResponse for ApiError {
                 error,
             )
                 .into_response(),
+
+            ApiError::PotentialDuplicatePhoto(error) => (
+                StatusCode::CONFLICT,
+                Json(error)
+                ).into_response(),
 
             ApiError::BadRequest(error) => (
                 StatusCode::BAD_REQUEST,

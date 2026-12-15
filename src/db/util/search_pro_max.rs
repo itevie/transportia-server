@@ -26,6 +26,7 @@ pub struct SearchQuery<'a> {
 
     pub eq: Vec<(&'a str, EqBinder)>,
     pub eq_or: Vec<Vec<(&'a str, EqBinder)>>,
+    pub eq_any: Vec<(&'a str, Vec<EqBinder>)>,
     pub null_check: Vec<(&'a str, bool)>,
 
     pub exists: Vec<(Option<bool>, &'a str)>,
@@ -82,14 +83,17 @@ impl<'a> SearchQuery<'a> {
             limit: 50,
             offset: None,
             eq_or: vec![],
+            eq_any: vec![],
         }
     }
 
+    /// Only show by unique rows, allowed is the allowed columns a user can provide
     pub fn distinct(mut self, column: &'a str, allowed: &'a [(&'a str, &'a str)]) -> Self {
         self.distinct = Some((column, allowed));
         self
     }
 
+    /// Performs postgres ilike on column with value
     pub fn ilike(mut self, column: &'a str, value: Option<&'a str>) -> Self {
         self.ilike.push((column, value));
         self
@@ -119,6 +123,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    /// Same as ilike but it allows multiple columns to be searched
     pub fn ilike_or(
         mut self,
         value: Option<&'a str>,
@@ -131,6 +136,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    /// Adds multiple ilike_or's
     pub fn ilike_or_many(
         mut self,
         values: Option<Vec<&'a str>>,
@@ -149,7 +155,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
-    // Values need to be cloned to be accepted
+    /// Performs eq check on column with value
     pub fn eq<T>(mut self, column: &'a str, value: Option<T>) -> Self
     where
         T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
@@ -166,6 +172,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    /// Same as eq but for multiple columns, true if one matches
     pub fn eq_or<T>(mut self, value: Option<T>, columns: &'a [&'a str]) -> Self
     where
         T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
@@ -191,11 +198,36 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
+    /// Reverse of eq_or, if any values match the column, it's true
+    pub fn eq_any<T>(mut self, column: &'a str, values: Option<Vec<T>>) -> Self
+    where
+        T: for<'q> Encode<'q, Postgres> + Type<Postgres> + Clone + Send + Sync + 'static,
+    {
+        if let Some(values) = values {
+            if !values.is_empty() {
+                self.eq_any.push((
+                    column,
+                    values
+                        .into_iter()
+                        .map(|value| {
+                            Box::new(move |builder: &mut QueryBuilder<Postgres>| {
+                                builder.push_bind(value.clone());
+                            }) as EqBinder
+                        })
+                        .collect(),
+                ));
+            }
+        }
+
+        self
+    }
+
     pub fn where_true(mut self, v: bool) -> Self {
         self.where_true = v;
         self
     }
 
+    /// Checks for null values, value = true, IS NOT NULL, value = false IS NULL
     pub fn exists(mut self, value: Option<bool>, sql: &'a str) -> Self {
         self.exists.push((value, sql));
         self
@@ -217,7 +249,7 @@ impl<'a> SearchQuery<'a> {
         self
     }
 
-    /// Searches multiple columns using ILIKE.
+    /// Searches multiple columns using ILIKE
     pub fn search(
         mut self,
         value: Option<&'a str>,
@@ -277,16 +309,19 @@ impl<'a> SearchQuery<'a> {
     //     self
     // }
 
+    /// Adds an SQL order statement
     pub fn order(mut self, order: &'a str) -> Self {
         self.order = order;
         self
     }
 
+    /// Adds an SQL limit statement
     pub fn limit(mut self, limit: i64) -> Self {
         self.limit = limit;
         self
     }
 
+    /// Adds an SQL offset statement
     pub fn offset(mut self, offset: Option<i64>) -> Self {
         self.offset = offset;
         self
@@ -406,6 +441,26 @@ pub fn search_query(
         builder.push(" AND (");
 
         for (index, (column, bind)) in group.iter().enumerate() {
+            if index > 0 {
+                builder.push(" OR ");
+            }
+
+            builder.push(*column).push(" = ");
+
+            bind(builder);
+        }
+
+        builder.push(")");
+    }
+
+    for (column, values) in &query.eq_any {
+        if values.is_empty() {
+            continue;
+        }
+
+        builder.push(" AND (");
+
+        for (index, bind) in values.iter().enumerate() {
             if index > 0 {
                 builder.push(" OR ");
             }

@@ -4,6 +4,7 @@ use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use serde::Deserialize;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
+use crate::db::util::operator_groups::check_operator_group;
 
 pub static SQL_TX_LINE: &str = r#"
 CREATE TABLE IF NOT EXISTS tx_lines (
@@ -112,11 +113,8 @@ impl TxLines {
                 "l.inbound_description",
                 query.inbound_description.as_deref(),
             )
-            .eq("l.operator_code", query.operator_code.clone())
-            .eq(
-                "l.operator_national_code",
-                query.operator_national_code.clone(),
-            )
+            .eq_any("l.operator_code", check_operator_group(query.operator_code.clone()))
+            .eq_any("l.operator_national_code", check_operator_group(query.operator_national_code.clone()))
             .ilike_or_many(
                 query
                     .search

@@ -85,6 +85,16 @@ pub async fn upload_image(
         let data =
             compress_image(&data).map_err(|err| ApiError::GenericServerError(err.to_string()))?;
 
+        let phash = generate_phash(&data.clone())
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+        let similar = state.db.photos.get_similar(&phash, 9).await
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+        if let Some(similar) = similar {
+            return Err(ApiError::PotentialDuplicatePhoto(similar));
+        }
+
         tokio::fs::write(format!("/tmp/{file_name}"), &data)
             .await
             .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
@@ -118,8 +128,7 @@ pub async fn upload_image(
                 description: None,
                 exif: exif.map(sqlx::types::Json),
                 phash: Some(
-                    generate_phash(&data.clone())
-                        .map_err(|err| ApiError::GenericServerError(err.to_string()))?,
+                    phash
                 ),
                 created_at: chrono::Utc::now().to_rfc3339(),
             })

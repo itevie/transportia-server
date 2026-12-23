@@ -5,6 +5,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::db::resource::train::train::{TrainQuery, Trains};
 use crate::db::resource::train::train_def::TrainFilledOut;
+use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{
     QueryRatelimit, RateLimit, SearchRatelimit,
@@ -17,30 +18,12 @@ pub struct TramSearchQuery {
     pub query: Option<String>,
 }
 
-#[utoipa::path(
-    get,
-    path = "/trains",
-    tag = "Trams",
-    summary = "Search trains",
-    params(TrainQuery),
-    responses(
-        (
-            status = 200,
-            description = "Trams matching the search query",
-            body = [TrainFilledOut]
-        ),
-        (
-            status = 500,
-            description = "Internal server error"
-        )
-    )
-)]
 pub async fn search_trains(
     State(state): State<HttpState>,
     Query(query): Query<TrainQuery>,
     _ratelimit: RateLimit<SearchRatelimit>,
     OptionalAuthUser(user): OptionalAuthUser,
-) -> Result<Json<Vec<TrainFilledOut>>, ApiError> {
+) -> Result<Json<PaginatedResponse<TrainFilledOut>>, ApiError> {
     let trams = state
         .db
         .trains
@@ -48,11 +31,11 @@ pub async fn search_trains(
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    let filled_out = Trains::fill_out(state.db.clone(), trams, user.map(|x| x.user_id))
+    let filled_out = Trains::fill_out(state.db.clone(), trams.items.clone(), user.map(|x| x.user_id))
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
-
-    Ok(Json(filled_out))
+    
+    Ok(Json(trams.replace_with(filled_out)))
 }
 
 #[utoipa::path(

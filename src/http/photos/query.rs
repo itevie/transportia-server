@@ -11,6 +11,9 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use utoipa::ToSchema;
+use crate::db::resource::comment::comment::Comments;
+use crate::db::resource::comment::comment_def::CommentFilledOut;
+use crate::http::photo_ratings::manage::PhotoRatingResponse;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct PhotoNavigation {
@@ -160,4 +163,88 @@ pub async fn get_photo(
         .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
 
     Ok((StatusCode::OK, Json(filled_out[0].clone())).into_response())
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct AllPhotoDetailsResponse {
+    pub photo: PhotoFilledOut,
+    pub nav: PhotoNavigation,
+    pub rating: PhotoRatingResponse,
+    pub comments: Vec<CommentFilledOut>
+}
+
+pub async fn get_all_photo_details(
+    State(state): State<HttpState>,
+    OptionalAuthUser(user): OptionalAuthUser,
+    _ratelimit: RateLimit<QueryRatelimit>,
+    Path(id): Path<i64>,
+) -> Result<Response, ApiError> {
+    let photo = state
+        .db
+        .photos
+        .get(id)
+        .await
+        .map_err(|err| ApiError::Database(err.to_string()))?
+        .ok_or(ApiError::NotFound(format!("Photo {} not found", id)))?;
+
+    let filled_out = Photos::fill_out(state.db.clone(), vec![photo.clone()], user.clone().map(|x| x.user_id))
+        .await
+        .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+    let (previous_id, next_id) =  state
+        .db
+        .photos
+        .get_prev_next(id, photo.author_id, photo.photo_type.clone())
+        .await
+        .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+    let nav = PhotoNavigation {
+        previous_id,
+        next_id,
+    };
+
+    let rating = if let Some(user) = user.clone() {
+        state
+            .db
+            .photo_ratings
+            .get_by_user_and_photo(user.user_id, photo.id)
+            .await
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?
+    }  else {
+        None
+    };
+
+    let average_rating = state
+        .db
+        .photo_ratings
+        .average_rating(photo.id)
+        .await
+        .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+    let rating = PhotoRatingResponse {
+        rating: rating.map(|rating| rating.rating),
+        average_rating,
+    };
+
+    let comments_filled_out =  if let Some(thread_id) = photo.comment_thread.clone() {
+        let comments = state
+            .db
+            .comments
+            .get_by_thread(thread_id)
+            .await
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+
+        Comments::fill_out_many(state.db.clone(), comments, user.clone().map(|x| x.user_id))
+            .await
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?
+    } else {
+        vec![]
+    };
+
+    Ok((StatusCode::OK, Json(AllPhotoDetailsResponse {
+        photo: filled_out[0].clone(),
+        nav,
+        rating,
+        comments: comments_filled_out,
+    })).into_response())
 }

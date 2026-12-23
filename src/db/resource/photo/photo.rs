@@ -267,8 +267,12 @@ impl Photos {
                 ON v.id = bd.matched_vehicle_id
             LEFT JOIN bt_vehicle_types vt
                 ON vt.id = v.vehicle_type_id
+            LEFT JOIN bt_vehicle_types bdvt
+                ON bdvt.id = bd.vehicle_type_id
             LEFT JOIN bt_liveries vl
                 ON vl.id = v.livery_id
+            LEFT JOIN bt_liveries bdl
+                ON bdl.id = bd.livery_id
             LEFT JOIN train_photo_details td
                 ON td.id = p.obj_details_id
                 AND p.photo_type = 2
@@ -297,16 +301,19 @@ impl Photos {
             .ilike("p.title", query.title.as_deref())
             .ilike("p.description", query.description.as_deref())
             // Bus Details
-            .ilike_or(query.bd_reg.as_deref(), ["bd.reg", "v.reg"])
-            .ilike_or(query.bd_fleet.as_deref(), ["bd.fleet", "v.fleet"])
-            .eq_or(query.bd_livery_id, &["bd.livery_id", "v.livery_id"])
-            .eq_or(
+            .ilike("COALESCE(bd.reg, v.reg)", query.bd_reg.as_deref())
+            .ilike("COALESCE(bd.fleet, v.fleet)", query.bd_fleet.as_deref())
+            .eq("COALESCE(bd.livery_id, v.livery_id)", query.bd_livery_id)
+            .eq(
+                "COALESCE(bd.vehicle_type_id, v.vehicle_type_id)",
                 query.bd_vehicle_type_id,
-                &["bd.vehicle_type_id", "v.vehicle_type_id"],
             )
             .eq("bd.matched_vehicle_id", query.bd_vehicle_id)
             .eq("bd.route_id", query.bd_route.clone())
-            .eq_or(query.bd_operator_id.clone(), &["v.operator_id", "bd.operator_id"])
+            .eq(
+                "COALESCE(bd.operator_id, v.operator_id)",
+                query.bd_operator_id.clone(),
+            )
             .null_check(
                 query.bd_has_matched_vehicle.is_some(),
                 "bd.matched_vehicle_id",
@@ -337,14 +344,12 @@ impl Photos {
                     "p.title",
                     "p.description",
                     "p.file_name",
-                    "bd.reg",
-                    "bd.fleet",
-                    "v.reg",
-                    "v.fleet",
+                    "COALESCE(bd.reg, v.reg)",
+                    "COALESCE(bd.fleet, v.fleet)",
                     "td.fleet",
                     "t.fleet",
-                    "vt.name",
-                    "vl.name",
+                    "COALESCE(bdvt.name, vt.name)",
+                    "COALESCE(bdl.name, vl.name)",
                 ],
             )
             .limit(page_length)

@@ -3,6 +3,7 @@ use crate::db::util::search_pro_max::{SearchQuery, search_query};
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use utoipa::{IntoParams, ToSchema};
+use crate::db::util::operator_groups::check_operator_group;
 
 pub static SQL_BT_LIVERY: &str = r#"
 CREATE TABLE IF NOT EXISTS bt_liveries (
@@ -65,9 +66,10 @@ impl BtLiveries {
         let search = search
             .exists_b(
                 operator_id.is_some(),
-                "SELECT 1 FROM bt_vehicles v WHERE v.livery_id = bt_liveries.id AND v.operator_id = ",
+                "SELECT 1 FROM bt_vehicles v WHERE v.livery_id = bt_liveries.id AND v.operator_id = ANY(",
                 move |builder| {
-                    builder.push_bind(operator_id.clone());
+                    builder.push_bind(check_operator_group(query.operator_id.clone()));
+                    builder.push(")");
                 },
             )
             .search(

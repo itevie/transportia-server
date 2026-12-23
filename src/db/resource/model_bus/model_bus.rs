@@ -8,6 +8,7 @@ use crate::db::Database;
 use crate::db::resource::model_bus::model_bus_def::{ModelBus, ModelBusFilledOut};
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
+use crate::db::util::pagination::{fetch_paginated, PaginatedResponse};
 use crate::db::util::search_pro_max::{SearchQuery, search_query};
 
 pub static SQL_MODEL_BUSES: &str = r#"
@@ -96,12 +97,12 @@ impl ModelBuses {
         .await
     }
 
-    pub async fn search(&self, query: &ModelBusQuery) -> sqlx::Result<Vec<ModelBus>> {
+    pub async fn search(&self, query: &ModelBusQuery) -> sqlx::Result<PaginatedResponse<ModelBus>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
         let offset = query.offset.unwrap_or(0).max(0);
 
         let search = SearchQuery::new(
-            "mb.*",
+            "mb.*, COUNT(*) OVER() AS total_count",
             r#"
                 FROM model_buses mb
                 LEFT JOIN bt_vehicles v
@@ -168,9 +169,12 @@ impl ModelBuses {
 
         search_query(&mut builder, &search)?;
 
-        builder
-            .build_query_as::<ModelBus>()
-            .fetch_all(&self.pool)
+        fetch_paginated(
+            builder,
+            &self.pool,
+            query.offset,
+            page_length,
+        )
             .await
     }
 

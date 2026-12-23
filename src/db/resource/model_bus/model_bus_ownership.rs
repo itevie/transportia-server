@@ -12,6 +12,7 @@ use crate::db::resource::model_bus::model_bus_ownership_def::{
 };
 use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
+use crate::db::util::pagination::{fetch_paginated, PaginatedResponse};
 use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_MODEL_BUS_OWNERSHIPS: &str = r#"
@@ -83,12 +84,12 @@ impl ModelBusOwnerships {
     pub async fn search(
         &self,
         query: &ModelBusOwnershipQuery,
-    ) -> Result<Vec<ModelBusOwnership>, sqlx::Error> {
+    ) -> Result<PaginatedResponse<ModelBusOwnership>, sqlx::Error> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
         let offset = query.offset.unwrap_or(0).max(0);
 
         let search = SearchQuery::new(
-            "mbo.*",
+            "mbo.*, COUNT(*) OVER() AS total_count",
             r#"
                 FROM model_bus_ownerships mbo
                 LEFT JOIN model_buses mb
@@ -142,9 +143,12 @@ impl ModelBusOwnerships {
 
         search_query(&mut builder, &search)?;
 
-        builder
-            .build_query_as::<ModelBusOwnership>()
-            .fetch_all(&self.pool)
+        fetch_paginated(
+            builder,
+            &self.pool,
+            query.offset,
+            page_length,
+        )
             .await
 
         //

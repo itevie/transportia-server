@@ -11,6 +11,7 @@ use std::fs;
 use std::fs::File;
 use std::path::Path;
 use std::sync::Arc;
+use crate::db::resource::train::train_livery_def::TrainLivery;
 
 static TRAM_LIGHT_RAIL_SPREADSHEET: &str = "https://docs.google.com/spreadsheets/d/14nT4XBiztzcyNSRklmhxGC5BW2i8Ll4inXG-3ZSnUKI/pub?gid=24809617&single=true&output=csv";
 static LOCOMOTIVE_SPREADSHEET: &str = "https://docs.google.com/spreadsheets/d/14nT4XBiztzcyNSRklmhxGC5BW2i8Ll4inXG-3ZSnUKI/pub?gid=0&single=true&output=csv";
@@ -123,6 +124,28 @@ pub async fn load(db: Arc<Database>, path: &str, t: TrainType) -> Result<(), Api
         .await
         .map_err(|e| ApiError::GenericServerError(e.to_string()))?;
 
+
+    db.train_liveries
+        .create_many(
+            liveries
+                .iter()
+                .map(|x| TrainLivery {
+                    id: 0,
+                    name: x.clone(),
+                    css: None,
+                    text_colour: None,
+                })
+                .collect(),
+        )
+        .await
+        .map_err(|e| ApiError::GenericServerError(e.to_string()))?;
+
+    let liveries = db
+        .train_liveries
+        .get_all()
+        .await
+        .map_err(|e| ApiError::GenericServerError(e.to_string()))?;
+
     db.train_types
         .create_many(
             types
@@ -151,7 +174,10 @@ pub async fn load(db: Arc<Database>, path: &str, t: TrainType) -> Result<(), Api
                 .find(|t| t.name == x.operator.trim())
                 .map(|x| x.id),
             fleet: x.number.clone(),
-            livery_id: None,
+            livery_id: liveries
+                .iter()
+                .find(|t| t.name == x.livery.trim())
+                .map(|x| x.id),
             class_id: types
                 .iter()
                 .find(|t| t.name == x.class.trim())

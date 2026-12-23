@@ -43,3 +43,4 @@ pub struct TrainFilledOut {
     pub train_type: TrainType,
     pub is_favourited: Option<bool>,
 }
+

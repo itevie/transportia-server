@@ -11,6 +11,8 @@ use crate::db::resource::photo::photo::PhotoQuery;
 use crate::db::resource::photo::photo_def::PhotoType;
 use crate::db::resource::train::train_def::{Train, TrainFilledOut};
 use crate::db::resource::trains::train_def::{TrainStatusType, TrainType};
+use crate::db::util::pagination::{fetch_paginated, parse_paginated_response, PaginatedResponse, PaginatedSqlResponse};
+use crate::db::util::search_pro_max::{search_query, SearchQuery};
 
 pub static SQL_TRAIN: &str = r#"
 CREATE TABLE IF NOT EXISTS trains (
@@ -86,88 +88,58 @@ impl Trains {
         .await
     }
 
-    pub async fn search(&self, query: &TrainQuery) -> sqlx::Result<Vec<Train>> {
+    pub async fn search(&self, query: &TrainQuery) -> sqlx::Result<PaginatedResponse<Train>> {
         let page_length = query.page_length.unwrap_or(50).clamp(1, 1000);
 
-        let mut builder = QueryBuilder::<Postgres>::new(
+        let search = SearchQuery::new(
+            "t.*, COUNT(*) OVER() AS total_count",
             r#"
-            SELECT t.*
             FROM trains t
+            LEFT JOIN train_operators top
+                ON top.id = t.operator_id
+            LEFT JOIN train_class tc
+                ON tc.id = t.class_id
             WHERE TRUE
-            "#,
+        "#,
         );
 
-        if let Some(value) = query.operator {
-            builder.push(" AND t.operator_id = ").push_bind(value);
-        }
+        let search = search
+            .eq("t.operator_id", query.operator)
+            .ilike("t.fleet", query.fleet.as_deref())
+            .eq("t.livery_id", query.livery)
+            .eq("t.class_id", query.class_id)
+            .eq("t.train_type", query.train_type)
+            .eq("t.status", query.status)
+            .ilike("t.garage", query.garage.as_deref())
+            .eq("t.withdrawn", query.withdrawn)
+            .ilike("t.name", query.name.as_deref())
+            .ilike("t.branding", query.branding.as_deref())
+            // .search(
+            //     query.search.as_deref(),
+            //     ["t.fleet", "t.garage", "t.name", "t.branding"],
+            // )
+            .ilike_or_many(
+                query
+                    .search
+                    .as_deref()
+                    .map(|x| x.split_whitespace().collect()),
+                ["t.fleet", "t.garage", "t.name", "t.branding", "top.name", "tc.name"],
+            )
+            .limit(page_length)
+            .offset(query.offset.map(|offset| offset.max(0)));
 
-        if let Some(value) = &query.fleet {
-            builder
-                .push(" AND t.fleet ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
+        let mut builder = QueryBuilder::<Postgres>::new("");
 
-        if let Some(value) = query.livery {
-            builder.push(" AND t.livery_id = ").push_bind(value);
-        }
+        search_query(&mut builder, &search)?;
 
-        if let Some(value) = query.class_id {
-            builder.push(" AND t.class_id = ").push_bind(value);
-        }
+        println!("{:?}", builder.sql());
 
-        if let Some(value) = query.train_type {
-            builder.push(" AND t.train_type = ").push_bind(value);
-        }
-
-        if let Some(value) = query.status {
-            builder.push(" AND t.status = ").push_bind(value);
-        }
-
-        if let Some(value) = &query.garage {
-            builder
-                .push(" AND t.garage ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = query.withdrawn {
-            builder.push(" AND t.withdrawn = ").push_bind(value);
-        }
-
-        if let Some(value) = &query.name {
-            builder
-                .push(" AND t.name ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.branding {
-            builder
-                .push(" AND t.branding ILIKE ")
-                .push_bind(format!("%{value}%"));
-        }
-
-        if let Some(value) = &query.search {
-            let pattern = format!("%{value}%");
-
-            builder.push(" AND (t.fleet ILIKE ");
-            builder.push_bind(pattern.clone());
-            builder.push(" OR t.garage ILIKE ");
-            builder.push_bind(pattern.clone());
-            builder.push(" OR t.name ILIKE ");
-            builder.push_bind(pattern.clone());
-            builder.push(" OR t.branding ILIKE ");
-            builder.push_bind(pattern);
-            builder.push(")");
-        }
-
-        builder.push(" LIMIT ").push_bind(page_length);
-
-        if let Some(offset) = query.offset {
-            builder.push(" OFFSET ").push_bind(offset.max(0));
-        }
-
-        builder
-            .build_query_as::<Train>()
-            .fetch_all(&self.pool)
+        fetch_paginated(
+            builder,
+            &self.pool,
+            query.offset,
+            page_length,
+        )
             .await
     }
 

@@ -12,6 +12,7 @@ use crate::db::resource::model_bus::model_bus_ownership::{
 use crate::db::resource::model_bus::model_bus_ownership_def::{
     ModelBusOwnership, ModelBusOwnershipFilledOut,
 };
+use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::ratelimit::{CreateRatelimit, QueryRatelimit, RateLimit, SearchRatelimit};
 use crate::http::HttpState;
@@ -61,7 +62,7 @@ pub async fn search_model_bus_ownerships(
     Path(id): Path<i64>,
     _ratelimit: RateLimit<SearchRatelimit>,
     AuthUser { user_id }: AuthUser,
-) -> Result<Json<Vec<ModelBusOwnershipFilledOut>>, ApiError> {
+) -> Result<Json<PaginatedResponse<ModelBusOwnershipFilledOut>>, ApiError> {
     let user = check_user(state.db.clone(), id).await?;
 
     if user.id != user_id && !user.public_models {
@@ -81,13 +82,11 @@ pub async fn search_model_bus_ownerships(
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    let filled = ModelBusOwnerships::fill_out(state.db.clone(), ownerships, Some(user_id))
+    let filled = ModelBusOwnerships::fill_out(state.db.clone(), ownerships.items.clone(), Some(user_id))
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    println!("2");
-
-    Ok(Json(filled))
+    Ok(Json(ownerships.replace_with(filled)))
 }
 
 #[utoipa::path(

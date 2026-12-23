@@ -8,6 +8,7 @@ use utoipa::ToSchema;
 use crate::auth::quick::{is_admin, is_trusted_user};
 use crate::db::resource::model_bus::model_bus::{ModelBusQuery, ModelBuses};
 use crate::db::resource::model_bus::model_bus_def::{ModelBus, ModelBusFilledOut};
+use crate::db::util::pagination::PaginatedResponse;
 use crate::extractors::authenticator::AuthUser;
 use crate::extractors::optional_authenticator::OptionalAuthUser;
 use crate::extractors::ratelimit::{RateLimit, SearchRatelimit};
@@ -101,7 +102,7 @@ pub async fn search_model_buses(
     Query(query): Query<ModelBusQuery>,
     _ratelimit: RateLimit<SearchRatelimit>,
     OptionalAuthUser(_user): OptionalAuthUser,
-) -> Result<Json<Vec<ModelBusFilledOut>>, ApiError> {
+) -> Result<Json<PaginatedResponse<ModelBusFilledOut>>, ApiError> {
     let model_buses = state
         .db
         .model_buses
@@ -109,11 +110,11 @@ pub async fn search_model_buses(
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    let filled_out = ModelBuses::fill_out(state.db.clone(), model_buses, None)
+    let filled_out = ModelBuses::fill_out(state.db.clone(), model_buses.items.clone(), None)
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    Ok(Json(filled_out))
+    Ok(Json(model_buses.replace_with(filled_out)))
 }
 
 #[utoipa::path(
@@ -140,7 +141,7 @@ pub async fn search_potential_model_buses_for_vehicle(
     State(state): State<HttpState>,
     Path(id): Path<String>,
     OptionalAuthUser(_user): OptionalAuthUser,
-) -> Result<Json<Vec<ModelBusFilledOut>>, ApiError> {
+) -> Result<Json<PaginatedResponse<ModelBusFilledOut>>, ApiError> {
     let model_buses = state
         .db
         .model_buses
@@ -170,11 +171,11 @@ pub async fn search_potential_model_buses_for_vehicle(
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    let filled_out = ModelBuses::fill_out(state.db.clone(), model_buses, None)
+    let filled_out = ModelBuses::fill_out(state.db.clone(), model_buses.items.clone(), None)
         .await
         .map_err(|err| ApiError::Database(err.to_string()))?;
 
-    Ok(Json(filled_out))
+    Ok(Json(model_buses.replace_with(filled_out)))
 }
 
 #[utoipa::path(

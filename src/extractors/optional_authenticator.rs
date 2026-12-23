@@ -4,8 +4,10 @@ use jsonwebtoken::{DecodingKey, Validation, decode};
 
 use crate::util::jwt::JwtClaims;
 
+#[derive(Clone)]
 pub struct OptionalAuthUser(pub Option<OptionalAuthUserResult>);
 
+#[derive(Copy, Clone)]
 pub struct OptionalAuthUserResult {
     pub user_id: i64,
 }

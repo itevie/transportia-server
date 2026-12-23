@@ -5,6 +5,7 @@ use crate::http::errors::ApiError;
 use crate::http::photo_ratings::manage::PhotoRatingResponse;
 use axum::Json;
 use axum::extract::{Path, State};
+use crate::extractors::optional_authenticator::OptionalAuthUser;
 
 #[utoipa::path(
     get,
@@ -35,16 +36,20 @@ use axum::extract::{Path, State};
 )]
 pub async fn get_photo_rating(
     State(state): State<HttpState>,
-    AuthUser { user_id }: AuthUser,
+    OptionalAuthUser(user): OptionalAuthUser,
     _ratelimit: RateLimit<RatingRatelimit>,
     Path(photo_id): Path<i64>,
 ) -> Result<Json<PhotoRatingResponse>, ApiError> {
-    let rating = state
-        .db
-        .photo_ratings
-        .get_by_user_and_photo(user_id, photo_id)
-        .await
-        .map_err(|err| ApiError::GenericServerError(err.to_string()))?;
+    let rating = if let Some(user) = user {
+        state
+            .db
+            .photo_ratings
+            .get_by_user_and_photo(user.user_id, photo_id)
+            .await
+            .map_err(|err| ApiError::GenericServerError(err.to_string()))?
+    }  else {
+        None
+    };
 
     let average_rating = state
         .db

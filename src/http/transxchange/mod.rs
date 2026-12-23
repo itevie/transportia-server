@@ -14,6 +14,10 @@ pub fn routes() -> Router<HttpState> {
             "/operators/{id}",
             axum::routing::get(operators::get_operator),
         )
+        .route(
+            "/operators/{id}/groups",
+            axum::routing::get(operators::search_operators_groups)
+        )
         .route("/lines", axum::routing::get(lines::search_lines))
         .route("/lines/{id}", axum::routing::get(lines::get_line))
 }

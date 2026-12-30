@@ -13,7 +13,7 @@ pub fn create_jwt(user: User, secret: &str) -> jsonwebtoken::errors::Result<Stri
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_secs()
-        + 60 * 60 * 24 * 7;
+        + 60 * 60 * 24 * 30;
 
     let claims = JwtClaims {
         sub: user.id,

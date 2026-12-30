@@ -98,6 +98,8 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
         };
     }
 
+    println!("Executing init table");
+
     // Create tables in dependency order.
     execute_sql!(SQL_COMMENT_THREAD);
 
@@ -136,6 +138,8 @@ pub async fn init_db() -> Result<Database, Box<dyn std::error::Error>> {
     execute_sql!(SQL_MODEL_BUSES);
     execute_sql!(SQL_MODEL_BUS_OWNERSHIPS);
     execute_sql!(SQL_MODEL_BUS_PHOTO_DETAILS);
+
+    println!("Finished executing init table");
 
     // let special_routes = [("RR", "Rail Replacement"), ("TR", "Tram Replacement")];
 

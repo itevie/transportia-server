@@ -6,6 +6,8 @@ use crate::http::errors::ApiError;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use crate::auth::quick::check_photo;
+use crate::extractors::authenticator::AuthUser;
 
 #[utoipa::path(
     patch,
@@ -31,16 +33,10 @@ pub async fn update_details(
     State(state): State<HttpState>,
     Path(id): Path<i64>,
     _ratelimit: RateLimit<UpdateRatelimit>,
+    AuthUser { user_id }: AuthUser,
     Json(update): Json<TrainPhotoDetailsUpdate>,
 ) -> Result<StatusCode, ApiError> {
-    // TODO: Require auth and check if user owns it
-    let photo = state
-        .db
-        .photos
-        .get(id)
-        .await
-        .map_err(|err| ApiError::GenericServerError(err.to_string()))?
-        .ok_or_else(|| ApiError::NotFound("Photo not found".to_string()))?;
+    let photo = check_photo(state.db.clone(), id, user_id).await?;
 
     let tram_details = Photos::get_train_details(state.db.clone(), photo)
         .await
